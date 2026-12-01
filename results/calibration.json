@@ -1,0 +1,54 @@
+{
+ "power_curve": {
+  "pmax": 0.9317679512785596,
+  "w0": 8.21168216328061,
+  "s": 1.3292978357080993
+ },
+ "power_scatter_sigma_rel": 0.12000000000000001,
+ "real_R2_power_vs_wind_curve": 0.937567365847148,
+ "wind": {
+  "log_mean": 1.613280380134372,
+  "log_sd": 0.6756682686580883,
+  "lag1_autocorr": 0.9658395110636127,
+  "max_observed": 26.6
+ },
+ "ambient": {
+  "mean": 19.900516309154252,
+  "annual_amp": 6.334278846596504,
+  "annual_phase": -2.0418610612443677,
+  "diurnal_amp": 2.4181089450633855,
+  "diurnal_phase": -2.753951102240259,
+  "resid_sd": 2.62727877955509,
+  "resid_lag1": 0.9891949157916331,
+  "min": 5.0,
+  "max": 41.0
+ },
+ "corr_wind_ambient": 0.16438972753847017,
+ "oil_steady_state": {
+  "ambient_coupling_gamma": 0.5629930702841668,
+  "c0": 16.546453445043287,
+  "c1": 68.81544043570132,
+  "setpoint_S": 53.28588836941531,
+  "cooler_gain_rho": null,
+  "table_fit_RMSE_C": 0.8641386756952111,
+  "tau_hours": 0.718523735648435,
+  "note": "fitted by open-loop simulation under real Farm A inputs (calibrate_dynamics_farma.py); healthy cooler assumed",
+  "tau_up_hours": 0.718523735648435,
+  "tau_down_hours": 4.780289441107383,
+  "cooler_capacity": 51.7647302086501
+ },
+ "bearing_minus_oil": {
+  "b0": 0.5221823073186098,
+  "b1": 7.591630651805747,
+  "scale": 0.23118624121571207
+ },
+ "oil_obs_resid_sd_vs_static_table": null,
+ "percentiles": {
+  "oil_p95": 56.0,
+  "oil_p97": 56.0,
+  "oil_p99": 58.0,
+  "bearing_p95": 63.0,
+  "bearing_p99": 66.0
+ },
+ "n_rows": 287838
+}

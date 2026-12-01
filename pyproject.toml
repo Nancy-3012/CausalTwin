@@ -1,0 +1,12 @@
+[project]
+name = "gearbox-causal-twin"
+version = "0.1.0"
+description = "Causal digital twin that recommends the smallest safe power derate for a wind turbine gearbox (SNH'26 AI-01)."
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scikit-learn", "scipy", "tigramite"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

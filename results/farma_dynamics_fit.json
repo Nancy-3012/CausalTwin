@@ -1,0 +1,19 @@
+{
+ "params(gamma,c0,c1,S,cooler_capacity,tau_up_h,tau_down_h)": [
+  0.563,
+  16.546,
+  68.815,
+  53.286,
+  51.765,
+  0.719,
+  4.78
+ ],
+ "train_RMSE_6h_open_loop": 2.065,
+ "heldout_turbine_RMSE_6h": 2.137,
+ "heldout_persistence_RMSE_6h": 3.787,
+ "heldout_RMSE_by_horizon_min": {
+  "60": 1.72,
+  "180": 2.23,
+  "360": 2.47
+ }
+}

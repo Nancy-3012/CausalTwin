@@ -1,0 +1,35 @@
+{
+ "train_files": [
+  25,
+  69,
+  10
+ ],
+ "test_files(held-out turbine asset 21)": [
+  72,
+  51,
+  13
+ ],
+ "n_train": 149724,
+ "n_test": 137823,
+ "a": 0.9448,
+ "time_constant_hours": 2.94,
+ "coef_T_A_AP_P_P2_1": [
+  0.9448,
+  0.0304,
+  -0.0431,
+  4.2075,
+  -2.8432,
+  1.6169
+ ],
+ "oneStep_RMSE_model": 0.807,
+ "oneStep_RMSE_persistence": 0.83,
+ "ambient_coupling_at_P=0": 0.55,
+ "ambient_coupling_at_P=1": -0.231,
+ "rollout_60min_RMSE": 1.714,
+ "rollout_60min_bias": -0.149,
+ "rollout_180min_RMSE": 2.581,
+ "rollout_180min_bias": -0.339,
+ "rollout_360min_RMSE": 2.975,
+ "rollout_360min_bias": -0.435,
+ "train_resid_sd": 0.865
+}

@@ -1,0 +1,86 @@
+{
+ "edges": [
+  {
+   "source": "wind",
+   "target": "power",
+   "lag": 0,
+   "sign": "+",
+   "note": "power curve with turbulence scatter"
+  },
+  {
+   "source": "wind",
+   "target": "gen_rpm",
+   "lag": 0,
+   "sign": "+",
+   "note": ""
+  },
+  {
+   "source": "derate",
+   "target": "power",
+   "lag": 0,
+   "sign": "-",
+   "note": "actuator: power cap at (1 - derate) of rated"
+  },
+  {
+   "source": "power",
+   "target": "oil",
+   "lag": 1,
+   "sign": "+",
+   "note": "heating; held near the cooler setpoint until the cooler capacity is exceeded"
+  },
+  {
+   "source": "ambient",
+   "target": "oil",
+   "lag": 1,
+   "sign": "+",
+   "note": "ambient coupling gamma"
+  },
+  {
+   "source": "cooler_eff",
+   "target": "oil",
+   "lag": 1,
+   "sign": "-",
+   "note": "HIDDEN cooler efficiency scales cooler capacity; lower efficiency means hotter oil"
+  },
+  {
+   "source": "oil",
+   "target": "oil",
+   "lag": 1,
+   "sign": "+",
+   "note": "first-order lag, heats in about 0.7 h and cools in about 4.8 h (fitted)"
+  },
+  {
+   "source": "oil",
+   "target": "bearing",
+   "lag": 0,
+   "sign": "+",
+   "note": "bearing is cooled by the oil"
+  },
+  {
+   "source": "power",
+   "target": "bearing",
+   "lag": 0,
+   "sign": "+",
+   "note": "load heating of the bearing"
+  }
+ ],
+ "associations_not_causal": [
+  {
+   "a": "wind",
+   "b": "ambient",
+   "note": "weak shared-weather association, no causal link"
+  }
+ ],
+ "hidden": [
+  "cooler_eff"
+ ],
+ "levers": {
+  "actionable": [
+   "derate"
+  ],
+  "correlated_but_ineffective": [
+   "bearing",
+   "gen_rpm"
+  ]
+ }
+}
