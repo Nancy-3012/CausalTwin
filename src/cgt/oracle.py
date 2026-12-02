@@ -36,3 +36,14 @@ def verify(sim, df, gi, derate, H, limit):
     return {"alarm_without": bool(base.max() >= limit), "alarm_with": bool(new.max() >= limit),
             "peak_without_c": round(float(base.max()), 2), "peak_with_c": round(float(new.max()), 2),
             "energy_lost": round(float((pu - pw).sum() / max(pu.sum(), 1e-9)), 4)}
+
+
+def true_with_schedule(sim, df, gi, d_sched):
+    """True oil path for steps gi+1..gi+len(d_sched) under a per-step power cap schedule (d_sched[i] applies to step gi+i)."""
+    H = len(d_sched); pm = sim.cal["power_curve"]["pmax"]
+    pu = df["power_uncapped"].to_numpy()[gi:gi + H + 1]
+    d = np.concatenate([np.asarray(d_sched, float), [0.0]])[:len(pu)]
+    pw = np.minimum(pu, (1 - d) * pm)
+    tr = oil_trajectory(pw, sim.ambient_true[gi:gi + H + 1], sim.eff[gi:gi + H + 1], sim.cal, sim.proc[gi:gi + H + 1],
+                        sim.cfg.process_noise_c, t0=df["oil_true"].to_numpy()[gi])
+    return tr[1:], pw[1:], pu[1:]
