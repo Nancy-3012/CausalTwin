@@ -81,6 +81,14 @@ def run_one(args):
     return out_path
 
 
+def clean(x):
+    """NaN (an undefined rate, e.g. no actions taken) becomes null so the file is valid JSON."""
+    if isinstance(x, float) and x != x: return None
+    if isinstance(x, dict): return {k: clean(v) for k, v in x.items()}
+    if isinstance(x, list): return [clean(v) for v in x]
+    return x
+
+
 def report():
     rows = [r for f in sorted(glob.glob(f"{RUNDIR}/*.json")) for r in json.load(open(f))]
     runs = sorted({(r["scenario"], r["seed"]) for r in rows})
@@ -163,11 +171,13 @@ def report():
                           "code_sha256": {f: hashlib.sha256(open(f, "rb").read()).hexdigest() for f in ("src/cgt/engine.py", "src/cgt/greybox.py", "src/cgt/oracle.py", "scripts/evaluate.py")},
                           "command": ("python scripts/evaluate.py v2 run 2000 2039 && python scripts/evaluate.py v2 report" if FIT == "rollout" else "python scripts/evaluate.py run 1000 1039 && python scripts/evaluate.py report"), "fit": FIT, "data": "SIMULATED, 5 scenarios x 40 seeds, 300 days each",
                           "limits": "model form shared with the simulator; limit 57 C and target 10% are assumptions; one horizon; moments chosen near the limit"}
-    json.dump(out, open(OUT, "w"), indent=1)
+    json.dump(clean(out), open(OUT, "w"), indent=1, allow_nan=False)
     print(json.dumps({k: out[k] for k in ("n_runs", "n_moments", "preventable_moments", "hypotheses_pass")}, indent=1))
 
 
 if __name__ == "__main__":
+    if "paired" in sys.argv:     # exploratory: the one-step-fit engine on the v2 seeds (decided after seeing v2, so labelled exploratory)
+        FIT, RUNDIR, OUT = "onestep", "results/runs_paired", "results/metrics_paired.json"; sys.argv.remove("paired")
     if "v2" in sys.argv:
         FIT, RUNDIR, OUT = "rollout", "results/runs_v2", "results/metrics_v2.json"; sys.argv.remove("v2")
     if sys.argv[1] == "run":

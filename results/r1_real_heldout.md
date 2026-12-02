@@ -20,3 +20,5 @@ Peak oil over 6 h is predicted with a mean absolute error of 1.3 to 1.8 C near t
 Method note (kept because it matters): a first version fitted one-step-ahead (results of that run were discarded in favour of this one) gave a 6 h held-out error of 3.4 C on turbine 21 against 5.1 C for persistence, and 4.3 C near the limit against 4.5 C. One-step fitting is biased by the whole-degree rounding and sensor noise; fitting on 6 h rollout error is not. The simulator evaluation v1 used the one-step fit; v2 (results/PREREGISTRATION_v2.md) uses the rollout fit.
 
 Limits: real data contains no derating and no confirmed degraded cooler, so this checks the thermal prediction only. It does not show the effect of a derate. Capacity is a fleet value; per-turbine capacity re-estimation (3 days) gave a similar 6 h error (2.5 to 3.0 C) and is what the engine uses on the simulator.
+
+Update: Evaluation 2 (results/evaluation_v2.md) showed that decisions made with the rollout fit are worse in the simulator, so the shipped decision engine uses the one-step fit. This R1 table therefore validates the rollout model, not the shipped engine's fit.

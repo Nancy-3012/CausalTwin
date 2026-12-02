@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gearbox Causal Twin: will cutting power actually cool the gearbox?</title>
+<meta name="description" content="A causal digital twin for a wind turbine gearbox. It predicts what a power cut will do to the oil temperature, recommends the smallest safe cut, and abstains when it cannot tell. Simulated data calibrated on real Wind Farm A SCADA.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#console">Skip to the demo</a>
+<header class="top">
+  <div class="top-in">
+    <span class="mark">Gearbox Causal Twin</span>
+    <nav aria-label="Sections"><a href="#console">Demo</a><a href="#receipt">Evidence</a><a href="#scoreboard">Scoreboard</a><a href="#real">Real turbines</a><a href="#limits">Limits</a></nav>
+  </div>
+</header>
+
+<main>
+<section id="console" class="console" aria-labelledby="h1">
+  <div class="intro">
+    <h1 id="h1">Will cutting power actually cool the gearbox? The twin works it out, and says so when it cannot.</h1>
+    <p class="lede">Gearbox oil is heading for its temperature limit. A rule of thumb cuts power and hopes. This twin predicts what each cut would really do, picks the smallest one that is safe, and refuses to recommend anything when the evidence is too thin.</p>
+  </div>
+
+  <div class="moments" role="tablist" aria-label="Choose a moment to inspect" id="moments"></div>
+
+  <div class="stage">
+    <div class="chartcol">
+      <div class="chartbar">
+        <div class="seg" role="group" aria-label="Which model to show" id="modelseg">
+          <button type="button" data-model="causal" aria-pressed="true">Causal twin</button>
+          <button type="button" data-model="corr" aria-pressed="false">Correlation model</button>
+        </div>
+        <span class="badge sim" id="badge">Simulated data</span>
+      </div>
+      <figure class="chartwrap">
+        <svg id="chart" viewBox="0 0 960 440" role="img" aria-labelledby="chart-title chart-desc" preserveAspectRatio="xMidYMid meet"></svg>
+        <figcaption class="sr" id="chart-title">Oil temperature forecast for the selected power cut</figcaption>
+        <p class="sr" id="chart-desc"></p>
+      </figure>
+      <div class="control">
+        <label for="derate" class="ctl-label">Cut power by <output id="derate-out" for="derate">0%</output></label>
+        <div class="range-wrap">
+          <input type="range" id="derate" min="0" max="12" step="1" value="0" aria-describedby="derate-hint">
+          <div class="marks" id="marks" aria-hidden="true"></div>
+        </div>
+        <p class="hint" id="derate-hint"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="verify" aria-pressed="false">Check against the simulator</button>
+          <span class="verify-out" id="verify-out" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="verdict" id="verdict" aria-live="polite" aria-label="The twin's decision"></aside>
+  </div>
+</section>
+
+<section id="receipt" class="band" aria-labelledby="h-receipt">
+  <div class="band-in">
+    <h2 id="h-receipt">Every decision comes with its evidence</h2>
+    <p class="sub">For the moment selected above: what the twin saw, what it tried, and why it accepted or rejected each option.</p>
+    <div id="receipt-body"></div>
+  </div>
+</section>
+
+<section id="scoreboard" class="band alt" aria-labelledby="h-score">
+  <div class="band-in">
+    <h2 id="h-score">What happened across 200 simulated runs</h2>
+    <p class="sub" id="score-sub"></p>
+    <div class="seg small" role="group" aria-label="Evaluation version" id="evalseg"></div>
+    <div id="score-body"></div>
+  </div>
+</section>
+
+<section id="real" class="band" aria-labelledby="h-real">
+  <div class="band-in">
+    <h2 id="h-real">Does the thermal model hold up on real turbines?</h2>
+    <p class="sub">A rollout-fitted version of the model was trained on four turbines of EDP's Wind Farm A and tested on the fifth, using the real power and ambient temperature. Forecast error 6 hours ahead, in degrees C. <span class="badge real">Real SCADA data</span></p>
+    <div id="real-body"></div>
+    <p class="note">These data hold no derating, so this checks the temperature prediction only. It does not show what a power cut does on a real machine.</p>
+  </div>
+</section>
+
+<section id="limits" class="band alt" aria-labelledby="h-limits">
+  <div class="band-in">
+    <h2 id="h-limits">What this does not show</h2>
+    <ul class="limits">
+      <li>Nothing here proves the effect of a power cut on a real turbine. The real datasets contain no derating. Effects are measured in a simulator calibrated on real Farm A data, which both the twin and its test use, so the twin has an advantage there.</li>
+      <li>The 57 &deg;C limit, the 10% risk target and the 30% cut cap are assumptions. The real alarm limit is not in the data.</li>
+      <li>About <span id="ineff">4 in 10</span> of the cuts the twin recommends are ineffective by a strict test (peak oil falls by less than 0.3 &deg;C). One moment above shows one.</li>
+      <li>A test step that could tell a healthy cooler from a degraded one did not work in this design, so it is not part of the product. A cooler-return temperature signal, present in some other SCADA systems and absent from Farm A, would be the way to add it.</li>
+      <li>The thermal model was checked on real turbines with a fit that predicts temperatures well. The decision engine uses a different fit of the same model, because that one made better decisions in simulation. Its real-data accuracy is weaker (near the limit it barely beats repeating the last reading).</li>
+      <li>Only offline analysis. The twin never talks to a turbine controller.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="band-in">
+    <p>Built for SpectoV National Hackathon SNH'26, track AI-01. Individual entry. Built with AI assistance (Claude), disclosed as the rules require; every number on this page is produced by a script in the repository and exported, none is typed by hand.</p>
+    <p>Real data: CARE to Compare, Wind Farm A (EDP open data), CC BY-SA 4.0. Tools: Python, NumPy, pandas, scikit-learn, SciPy, Tigramite (GPL-3.0).</p>
+  </div>
+</footer>
+
+<script src="data/demo_data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

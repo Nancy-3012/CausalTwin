@@ -64,7 +64,7 @@ def _alarm_prob(paths, limit):
 
 
 def assess(model: GreyBoxOil, recent: pd.DataFrame, hist: pd.DataFrame, policy: Policy = POLICY,
-           n_analog=24, n_noise=4, seed=0, allow_test=True) -> Receipt:
+           n_analog=24, n_noise=4, seed=0, allow_test=True, peak_offset_c=0.0) -> Receipt:
     rng = np.random.default_rng(seed)
     H = policy.horizon_steps
     oil, power, amb = (recent[c].to_numpy(float) for c in ("oil", "power", "ambient"))
@@ -88,7 +88,7 @@ def assess(model: GreyBoxOil, recent: pd.DataFrame, hist: pd.DataFrame, policy: 
     for d in DERATE_GRID:
         for h, cv in caps_h.items():
             paths = model.rollout(np.full(n_analog, oil_now), np.full(n_analog, cv), P, A, d, n_noise=n_noise, seed=seed)
-            per_member = np.array([(paths[m * n_noise:(m + 1) * n_noise].max(2) >= policy.oil_limit_c).mean() for m in range(nm)])
+            per_member = np.array([(paths[m * n_noise:(m + 1) * n_noise].max(2) >= policy.oil_limit_c - peak_offset_c).mean() for m in range(nm)])
             prob[(float(d), h)] = per_member
     def central(d): return float(prob[(d, "hat")].mean())
     def worst(d): return float(max(v.max() for (dd, h), v in prob.items() if dd == d))

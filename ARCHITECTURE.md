@@ -51,6 +51,11 @@ rendering, regime detection, R1/R2/R3 real-data scripts.
 ## Safety
 Offline analysis and simulation only. No connection to a real turbine controller. The oil limit (57 C), target alarm probability (10 percent) and derate cap (30 percent) are operator-style assumptions, labelled as such.
 
+## Which fit ships (evaluations 1 and 2)
+The decision engine uses `GreyBoxOil.fit` (one-step error). `GreyBoxOil.fit_rollout` (6 h rollout error) predicts real Farm A temperatures far better (R1) but made decisions worse in the simulator
+(results/evaluation_v2.md: abstains twice as often, derates 20 to 22 percent of healthy-cooler moments). Measured, not assumed: both fits were evaluated on identical moments. The real-data check R1 therefore validates the rollout model;
+the one-step model's real-data fit is weaker (turbine 21: 3.4 C error at 6 h against 5.1 C for persistence). Stated in the limits.
+
 ## Future work: TEST (diagnostic) and the cooler-return signal
 TEST is not a shipped feature (handoff C5). A stepped derate cannot separate a healthy from a degraded cooler in this thermal structure, and watching natural operation did not narrow the capacity interval.
 The concrete path forward: a cooler-return temperature signal (gear oil inlet temperature) makes the hidden cooler state observable. Kelmarsh-type SCADA has it; Farm A does not (exploratory look at Kelmarsh turbine 1,
