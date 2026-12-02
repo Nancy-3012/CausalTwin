@@ -22,3 +22,9 @@ def test_steady_state_monotone_in_power_and_capacity():
     p = np.linspace(0, 0.93, 20)
     assert np.all(np.diff(steady_state(p, 28.0, 40.0, g)) >= -1e-9)
     assert steady_state(0.9, 28.0, 20.0, g) > steady_state(0.9, 28.0, 60.0, g)
+
+
+def test_rollout_fit_recovers_noise_and_cooling_time():
+    df = _df(); gb = GreyBoxOil(n_boot=1).fit_rollout(df)
+    g = gb.members[0]
+    assert 3.5 < g["tau_down"] < 6.5 and 0.3 < gb.proc_sd < 0.7 and 30 < gb.cap_global < 70

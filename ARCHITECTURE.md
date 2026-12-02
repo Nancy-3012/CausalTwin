@@ -1,7 +1,7 @@
-# Architecture (v0.2, status as of 2 Dec 2026, 00:30 IST)
+# Architecture (v0.3, status as of 2 Dec 2026, 15:00 IST)
 
 Purpose: a causal digital twin of a wind-turbine gearbox that decides, when oil temperature heads for a limit, whether to ACT (smallest safe power
-derate), TEST (a short safe diagnostic to resolve a competing explanation) or ABSTAIN. All simulated results are labelled SIMULATED; real data is Wind Farm A
+derate) or ABSTAIN (cause or effect too uncertain, schedule an inspection). TEST is future work. All simulated results are labelled SIMULATED; real data is Wind Farm A
 of CARE to Compare (CC BY-SA 4.0) and is used for calibration and held-out checks only.
 
 ## Data flow
@@ -34,7 +34,7 @@ rendering, regime detection, R1/R2/R3 real-data scripts.
 4. CLEAR if the worst plausible alarm probability is within target; CLEAR with a watch note if only the central estimate is within target.
 5. ACT: smallest derate whose central probability meets the target, whose robust share (fraction of hypotheses meeting the target) is at least 80 percent, which lowers the central
    probability by at least 2 percentage points, and whose next grid step also meets the target.
-6. Otherwise, if even the central estimate cannot reach the target under the cap: ABSTAIN (inspection). If it can, rank diagnostics by expected information gain (bits, equal prior over low and high
+6. (TEST is future work, see handoff C5: in evaluation v1 it fired in 3 of 2,400 moments and a passive-watch alternative did not narrow the capacity interval. The ranking code remains but is not a shipped feature.) Otherwise, if even the central estimate cannot reach the target under the cap: ABSTAIN (inspection). If it can, rank diagnostics by expected information gain (bits, equal prior over low and high
    capacity, Gaussian outcome); TEST when the best test reaches the declared 0.10 bits and the capacity interval is wider than 1 C; else ABSTAIN.
 7. Cost never relaxes safety: energy cost is reported for every candidate but only ranks candidates that already pass.
 
@@ -50,3 +50,8 @@ rendering, regime detection, R1/R2/R3 real-data scripts.
 
 ## Safety
 Offline analysis and simulation only. No connection to a real turbine controller. The oil limit (57 C), target alarm probability (10 percent) and derate cap (30 percent) are operator-style assumptions, labelled as such.
+
+## Future work: TEST (diagnostic) and the cooler-return signal
+TEST is not a shipped feature (handoff C5). A stepped derate cannot separate a healthy from a degraded cooler in this thermal structure, and watching natural operation did not narrow the capacity interval.
+The concrete path forward: a cooler-return temperature signal (gear oil inlet temperature) makes the hidden cooler state observable. Kelmarsh-type SCADA has it; Farm A does not (exploratory look at Kelmarsh turbine 1,
+2019: inlet temperature falls from about 55 C at low power to about 37 C at full power while the oil temperature stays at about 51 to 52 C, so it tracks cooler duty). Using it would need a second data source and a changed simulator, and a real degraded-cooler event to validate against.

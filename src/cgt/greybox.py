@@ -51,10 +51,10 @@ class GreyBoxOil:
         self.knot_steps = int(knot_days * 144); self.n_boot, self.block, self.seed, self.pen = n_boot, block_steps, seed, smooth_pen
         self.members: list[dict] = []     # each: global params dict
         self.rated = 1.0
-        self.resid_sd = 1.0; self.obs_sd = 0.3; self.proc_sd = 0.5
+        self.resid_sd = 1.0; self.obs_sd = 0.3; self.proc_sd = 0.5; self.cap_global = 45.0; self.cap_members = []
 
     # ---------------- fitting ----------------
-    def _fit_core(self, oil, power, amb, theta0=None, fit_global=True, g_fixed=None, cap_init=40.0):
+    def _fit_core(self, oil, power, amb, theta0=None, fit_global=True, g_fixed=None, cap_init=40.0, valid=None):
         n = len(oil) - 1
         nk = max(2, int(np.ceil(n / self.knot_steps)) + 1)
         kx = np.linspace(0, n, nk)
@@ -74,6 +74,7 @@ class GreyBoxOil:
             cap_t = caps[lo] * (1 - w1) + caps[lo + 1] * w1
             pred = step(oil[:-1], power[:-1], amb[:-1], cap_t, g)
             r = oil[1:] - pred
+            if valid is not None: r = r * valid
             return np.concatenate([r, self.pen * np.diff(caps)])
 
         sp = lil_matrix((n + nk - 1, ng + nk), dtype=int)
@@ -91,14 +92,17 @@ class GreyBoxOil:
         g, caps = unpack(res.x)
         return g, caps, res, (kx, nk)
 
-    def fit(self, df: pd.DataFrame):
+    def fit(self, df: pd.DataFrame, valid=None):
+        """valid: optional bool array (len(df)-1) marking consecutive pairs that are truly adjacent in time (use when df joins separate segments)."""
         oil, power, amb = (df[c].to_numpy(float) for c in ("oil", "power", "ambient"))
         self.rated = float(np.quantile(power, 0.999))
-        g, caps, res, _ = self._fit_core(oil, power, amb)
+        vm = None if valid is None else np.asarray(valid, float)
+        g, caps, res, _ = self._fit_core(oil, power, amb, valid=vm)
         self.members = [g]
         n = len(oil) - 1
         pred = step(oil[:-1], power[:-1], amb[:-1], np.interp(np.arange(n), np.linspace(0, n, len(caps)), caps), g)
         r = oil[1:] - pred
+        if vm is not None: r = r[vm > 0]
         self.resid_sd = float(r.std())
         # Split the one-step residual into process noise and measurement noise (sensor noise plus whole-degree rounding).
         # With r_t = e_t + eta_{t+1} - (1 - k) eta_t, cov(r_t, r_t+1) = -(1 - k) var(eta), so var(eta) can be read off the lag-1 autocovariance.
@@ -112,8 +116,70 @@ class GreyBoxOil:
             picks = rng.integers(0, nb, nb)
             # block bootstrap of contiguous days: refit global params on resampled concatenation (cap knots re-estimated)
             idx = np.concatenate([np.arange(k * self.block, (k + 1) * self.block) for k in picks])
-            gb, _, _, _ = self._fit_core(oil[idx], power[idx], amb[idx], theta0=None)
+            vb = None if vm is None else (vm[idx[:-1]] * (np.diff(idx) == 1)).astype(float)
+            gb, _, _, _ = self._fit_core(oil[idx], power[idx], amb[idx], theta0=None, valid=vb)
             self.members.append(gb)
+        return self
+
+
+    # ---------------- multi-step (rollout) fit ----------------
+    @staticmethod
+    def _segments(df: pd.DataFrame, valid=None):
+        o, p, a = (df[c].to_numpy(float) for c in ("oil", "power", "ambient"))
+        if valid is None:
+            return [(o, p, a)]
+        cuts = np.where(~np.asarray(valid, bool))[0] + 1
+        edges = np.concatenate([[0], cuts, [len(o)]])
+        return [(o[x:y], p[x:y], a[x:y]) for x, y in zip(edges[:-1], edges[1:]) if y - x > 60]
+
+    @staticmethod
+    def _windows(segs, H=36, stride=36):
+        O, P, A, Y = [], [], [], []
+        for o, p, a in segs:
+            for s0 in range(0, len(o) - H - 1, stride):
+                O.append(o[s0]); P.append(p[s0 + 1:s0 + 1 + H]); A.append(a[s0 + 1:s0 + 1 + H]); Y.append(o[s0 + 1:s0 + 1 + H])
+        return np.array(O), np.stack(P), np.stack(A), np.stack(Y)
+
+    @staticmethod
+    def _roll_det(o0, P, A, cap, g):
+        T = o0.copy(); out = []
+        for h in range(P.shape[1]):
+            T = step(T, P[:, h], A[:, h], cap, g); out.append(T)
+        return np.stack(out, 1)
+
+    def _fit_windows(self, O, P, A, Y, th0=None):
+        th0 = np.array([0.56, 16.5, 68.8, 53.3, np.log(0.72), np.log(4.8), 50.0]) if th0 is None else th0
+        def res(th):
+            g = dict(gamma=th[0], c0=th[1], c1=th[2], S=th[3], tau_up=np.exp(th[4]), tau_down=np.exp(th[5]))
+            return (self._roll_det(O, P, A, th[6], g) - Y).ravel()
+        lb = [0, 5, 10, 40, np.log(.2), np.log(1), 5]; ub = [1.5, 30, 150, 65, np.log(3), np.log(20), 120]
+        r = least_squares(res, th0, bounds=(lb, ub), x_scale=[.1, 2, 10, 2, .3, .3, 10], max_nfev=80)
+        th = r.x
+        return dict(gamma=th[0], c0=th[1], c1=th[2], S=th[3], tau_up=float(np.exp(th[4])), tau_down=float(np.exp(th[5]))), float(th[6]), th
+
+    def fit_rollout(self, df: pd.DataFrame, valid=None, max_windows=4000):
+        """Fit the global parameters and one capacity by minimising open-loop 6 h rollout error (robust to whole-degree rounding and sensor noise,
+        unlike the one-step fit). df may join separate segments; `valid` marks truly adjacent consecutive pairs. Bootstrap = resampling windows."""
+        segs = self._segments(df, valid)
+        O, P, A, Y = self._windows(segs)
+        self.rated = float(np.quantile(df["power"].to_numpy(float), 0.999))
+        rng = np.random.default_rng(self.seed)
+        keep = rng.choice(len(O), min(len(O), max_windows), replace=False)
+        g, cap, th = self._fit_windows(O[keep], P[keep], A[keep], Y[keep])
+        self.members = [g]; self.cap_global = cap; self.cap_members = [cap]
+        for b in range(self.n_boot):
+            pick = rng.choice(len(O), min(len(O), max_windows), replace=True)
+            gb, cb, _ = self._fit_windows(O[pick], P[pick], A[pick], Y[pick], th0=th)
+            self.members.append(gb); self.cap_members.append(cb)
+        # noise split from one-step residuals with the refined parameters
+        r_all = []
+        for o, p, a in segs:
+            r_all.append(o[1:] - step(o[:-1], p[:-1], a[:-1], cap, g))
+        r = np.concatenate(r_all); self.resid_sd = float(r.std())
+        kbar = DT_H / g["tau_down"]
+        c1 = float(np.mean((r[:-1] - r.mean()) * (r[1:] - r.mean())))
+        self.obs_sd = float(np.sqrt(max(-c1 / (1.0 - kbar), 1e-4)))
+        self.proc_sd = float(np.sqrt(max(r.var() - self.obs_sd ** 2 * (1 + (1 - kbar) ** 2), 1e-4)))
         return self
 
     def capacity_recent(self, oil, power, amb, g=None, cap_init=40.0):

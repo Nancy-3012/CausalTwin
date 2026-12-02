@@ -11,7 +11,7 @@ from cgt.oracle import true_with_schedule, observe_test
 from cgt.config import POLICY
 SCEN = ["S1_baseline", "S2_hidden_cooler", "S4_regime_change", "S5_hot_summer", "S7_competing_causes"]
 N_STEPS = 6 * 24 * 300; MAX_MOMENTS = 12; H = POLICY.horizon_steps; LIM = POLICY.oil_limit_c
-RUNDIR = "results/runs"
+RUNDIR = "results/runs"; OUT = "results/metrics.json"; FIT = "onestep"   # v2 (see results/PREREGISTRATION_v2.md): FIT="rollout", RUNDIR/OUT switched by the "v2" flag
 
 
 def outcome(sim, df, gi, sched):
@@ -25,7 +25,7 @@ def run_one(args):
     if os.path.exists(out_path): return out_path
     sim = GearboxSim(scenario(name, seed=seed, n_steps=N_STEPS)); df = sim.run(); ntr = int(0.6 * N_STEPS)
     tr = df.iloc[:ntr].reset_index(drop=True); hist = df.iloc[:ntr]
-    model = GreyBoxOil(n_boot=4).fit(tr)
+    model = GreyBoxOil(n_boot=4).fit_rollout(tr) if FIT == "rollout" else GreyBoxOil(n_boot=4).fit(tr)
     static = GBR(max_iter=150, learning_rate=0.08, random_state=0).fit(tr[["power", "ambient"]].to_numpy(), tr["oil"].to_numpy())
     o, a = df["oil"].to_numpy(), df["ambient"].to_numpy()
     elig = np.where((o >= 53) & (o <= 56.5) & (a >= 20))[0]; elig = elig[(elig > ntr + LOOKBACK) & (elig < N_STEPS - H - 2)]
@@ -47,7 +47,7 @@ def run_one(args):
         if static_peak(0.0) < LIM: d1 = 0.0
         else: d1 = next((float(d) for d in DERATE_GRID if d > 0 and static_peak(d) < LIM), POLICY.max_derate)
         # method 2: causal, no gate (central estimate, first parameter set only)
-        r_full = assess(model, recent, hist, seed=seed + gi, allow_test=True)
+        r_full = assess(model, recent, hist, seed=seed + gi, allow_test=(FIT != "rollout"))
         cands = r_full.candidates
         if r_full.risk_now["central"] <= POLICY.target_alarm_prob: d2 = 0.0
         else: d2 = next((c["derate"] for c in cands if c["derate"] > 0 and c["p_central"] <= POLICY.target_alarm_prob), POLICY.max_derate)
@@ -141,23 +141,35 @@ def report():
     # hypotheses
     mm = out["methods"]; d = out["differences"]
     h = {}
-    h["H1 ineffective m3 < m1 and m3 < m2 (CI excludes 0)"] = bool(d["ineffective m3 minus m1"]["ci95"][1] < 0 and d["ineffective m3 minus m2"]["ci95"][1] < 0)
-    h["H2 m3 avoids >= 60% of m2's avoided"] = bool(mm["m3"]["overheating_avoided"]["value"] >= 0.6 * mm["m2"]["overheating_avoided"]["value"])
-    h["H3 m4 avoids >= m3 and ineffective <= m3 + 2pp"] = bool(mm["m4"]["overheating_avoided"]["value"] >= mm["m3"]["overheating_avoided"]["value"]
-                                                                  and mm["m4"]["ineffective_rate"]["value"] <= mm["m3"]["ineffective_rate"]["value"] + 0.02)
-    h["H4 m3 derates in <= 10% of S1 and S5 moments"] = bool(all(out["by_scenario"].get(s, {}).get("m3", {}).get("action_rate", 0) <= 0.10 for s in ("S1_baseline", "S5_hot_summer")))
-    h["H5 m3 effective among preventable in S7 >= 40%"] = bool(eff_prev("m3")([r for r in rows if r["scenario"] == "S7_competing_causes"]) >= 0.40)
-    h["H6 m1 not better than m3 on overheating remaining"] = bool(mm["m1"]["overheating_remaining"]["value"] >= mm["m3"]["overheating_remaining"]["value"])
+    if FIT == "rollout":
+        v1 = json.load(open("results/metrics.json"))["methods"]["m3"]["overheating_avoided"]["value"]
+        h["H1 ineffective m3 < m2 (CI excludes 0)"] = bool(d["ineffective m3 minus m2"]["ci95"][1] < 0)
+        h["H2 m3 avoids >= 60% of m2's avoided"] = bool(mm["m3"]["overheating_avoided"]["value"] >= 0.6 * mm["m2"]["overheating_avoided"]["value"])
+        h["H4 m3 derates in <= 10% of S1 and S5 moments"] = bool(all(out["by_scenario"].get(s_, {}).get("m3", {}).get("action_rate", 0) <= 0.10 for s_ in ("S1_baseline", "S5_hot_summer")))
+        h["H5 m3 effective among preventable in S7 >= 40%"] = bool(eff_prev("m3")([r for r in rows if r["scenario"] == "S7_competing_causes"]) >= 0.40)
+        h["H6 m1 not better than m3 on overheating remaining"] = bool(mm["m1"]["overheating_remaining"]["value"] >= mm["m3"]["overheating_remaining"]["value"])
+        h["H7 m3 energy lost <= 60% of m2's"] = bool(mm["m3"]["energy_lost"]["value"] <= 0.6 * mm["m2"]["energy_lost"]["value"])
+        h["H8 v2 m3 avoided >= v1 m3 avoided - 2pp (v1 %.3f)" % v1] = bool(mm["m3"]["overheating_avoided"]["value"] >= v1 - 0.02)
+    else:
+        h["H1 ineffective m3 < m1 and m3 < m2 (CI excludes 0)"] = bool(d["ineffective m3 minus m1"]["ci95"][1] < 0 and d["ineffective m3 minus m2"]["ci95"][1] < 0)
+        h["H2 m3 avoids >= 60% of m2's avoided"] = bool(mm["m3"]["overheating_avoided"]["value"] >= 0.6 * mm["m2"]["overheating_avoided"]["value"])
+        h["H3 m4 avoids >= m3 and ineffective <= m3 + 2pp"] = bool(mm["m4"]["overheating_avoided"]["value"] >= mm["m3"]["overheating_avoided"]["value"]
+                                                                      and mm["m4"]["ineffective_rate"]["value"] <= mm["m3"]["ineffective_rate"]["value"] + 0.02)
+        h["H4 m3 derates in <= 10% of S1 and S5 moments"] = bool(all(out["by_scenario"].get(s_, {}).get("m3", {}).get("action_rate", 0) <= 0.10 for s_ in ("S1_baseline", "S5_hot_summer")))
+        h["H5 m3 effective among preventable in S7 >= 40%"] = bool(eff_prev("m3")([r for r in rows if r["scenario"] == "S7_competing_causes"]) >= 0.40)
+        h["H6 m1 not better than m3 on overheating remaining"] = bool(mm["m1"]["overheating_remaining"]["value"] >= mm["m3"]["overheating_remaining"]["value"])
     out["hypotheses_pass"] = h
-    out["provenance"] = {"preregistration_sha256": hashlib.sha256(open("results/PREREGISTRATION.md", "rb").read()).hexdigest(),
+    out["provenance"] = {"preregistration_sha256": hashlib.sha256(open("results/PREREGISTRATION_v2.md" if FIT == "rollout" else "results/PREREGISTRATION.md", "rb").read()).hexdigest(),
                           "code_sha256": {f: hashlib.sha256(open(f, "rb").read()).hexdigest() for f in ("src/cgt/engine.py", "src/cgt/greybox.py", "src/cgt/oracle.py", "scripts/evaluate.py")},
-                          "command": "python scripts/evaluate.py run 1000 1039 && python scripts/evaluate.py report", "data": "SIMULATED, 5 scenarios x 40 seeds, 300 days each",
+                          "command": ("python scripts/evaluate.py v2 run 2000 2039 && python scripts/evaluate.py v2 report" if FIT == "rollout" else "python scripts/evaluate.py run 1000 1039 && python scripts/evaluate.py report"), "fit": FIT, "data": "SIMULATED, 5 scenarios x 40 seeds, 300 days each",
                           "limits": "model form shared with the simulator; limit 57 C and target 10% are assumptions; one horizon; moments chosen near the limit"}
-    json.dump(out, open("results/metrics.json", "w"), indent=1)
+    json.dump(out, open(OUT, "w"), indent=1)
     print(json.dumps({k: out[k] for k in ("n_runs", "n_moments", "preventable_moments", "hypotheses_pass")}, indent=1))
 
 
 if __name__ == "__main__":
+    if "v2" in sys.argv:
+        FIT, RUNDIR, OUT = "rollout", "results/runs_v2", "results/metrics_v2.json"; sys.argv.remove("v2")
     if sys.argv[1] == "run":
         a, b = int(sys.argv[2]), int(sys.argv[3])
         jobs = [(s, k) for k in range(a, b + 1) for s in SCEN]

@@ -1,0 +1,484 @@
+{
+ "n_runs": 200,
+ "n_moments": 2400,
+ "reference_no_action_alarm_rate": [
+  0.2425,
+  [
+   0.21332291666666667,
+   0.27375
+  ]
+ ],
+ "preventable_moments": 431,
+ "methods": {
+  "m1": {
+   "name": "correlation what-if",
+   "overheating_remaining": {
+    "value": 0.24208333333333334,
+    "ci95": [
+     0.21165625,
+     0.2725104166666667
+    ]
+   },
+   "overheating_avoided": {
+    "value": 0.0004166666666666667,
+    "ci95": [
+     0.0,
+     0.00125
+    ]
+   },
+   "energy_lost": {
+    "value": 0.0001886805649646737,
+    "ci95": [
+     9.883359576144165e-05,
+     0.0003032833722254728
+    ]
+   },
+   "ineffective_rate": {
+    "value": 0.34782608695652173,
+    "ci95": [
+     0.19510501355013551,
+     0.47058823529411764
+    ]
+   },
+   "unsafe_rate": {
+    "value": 0.24208333333333334,
+    "ci95": [
+     0.21208333333333335,
+     0.2725208333333333
+    ]
+   },
+   "action_rate": {
+    "value": 0.019166666666666665,
+    "ci95": [
+     0.0125,
+     0.027083333333333334
+    ]
+   },
+   "abstain_rate": {
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "test_rate": {
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "effective_among_preventable": {
+    "value": 0.002320185614849188,
+    "ci95": [
+     0.0,
+     0.0074092546411748395
+    ]
+   }
+  },
+  "m2": {
+   "name": "causal, no gate",
+   "overheating_remaining": {
+    "value": 0.11041666666666666,
+    "ci95": [
+     0.09582291666666667,
+     0.12625
+    ]
+   },
+   "overheating_avoided": {
+    "value": 0.13208333333333333,
+    "ci95": [
+     0.11040625,
+     0.15416666666666667
+    ]
+   },
+   "energy_lost": {
+    "value": 0.027183953958127005,
+    "ci95": [
+     0.023836948804455978,
+     0.030326966761026614
+    ]
+   },
+   "ineffective_rate": {
+    "value": 0.4435146443514644,
+    "ci95": [
+     0.4059337796127791,
+     0.4821865221625878
+    ]
+   },
+   "unsafe_rate": {
+    "value": 0.11041666666666666,
+    "ci95": [
+     0.09458333333333334,
+     0.12626041666666665
+    ]
+   },
+   "action_rate": {
+    "value": 0.4979166666666667,
+    "ci95": [
+     0.4508333333333333,
+     0.5404166666666667
+    ]
+   },
+   "abstain_rate": {
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "test_rate": {
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "effective_among_preventable": {
+    "value": 0.7354988399071926,
+    "ci95": [
+     0.6864583783200172,
+     0.7827247687952953
+    ]
+   }
+  },
+  "m3": {
+   "name": "causal with gate",
+   "overheating_remaining": {
+    "value": 0.14166666666666666,
+    "ci95": [
+     0.12333333333333334,
+     0.1612708333333333
+    ]
+   },
+   "overheating_avoided": {
+    "value": 0.10083333333333333,
+    "ci95": [
+     0.08166666666666667,
+     0.11916666666666667
+    ]
+   },
+   "energy_lost": {
+    "value": 0.009618030716829299,
+    "ci95": [
+     0.00833856566125749,
+     0.011116526539717205
+    ]
+   },
+   "ineffective_rate": {
+    "value": 0.40476190476190477,
+    "ci95": [
+     0.3671591247059672,
+     0.44405753968253964
+    ]
+   },
+   "unsafe_rate": {
+    "value": 0.06791666666666667,
+    "ci95": [
+     0.0575,
+     0.08
+    ]
+   },
+   "action_rate": {
+    "value": 0.3325,
+    "ci95": [
+     0.29332291666666666,
+     0.3700104166666667
+    ]
+   },
+   "abstain_rate": {
+    "value": 0.16541666666666666,
+    "ci95": [
+     0.1475,
+     0.18417708333333332
+    ]
+   },
+   "test_rate": {
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "effective_among_preventable": {
+    "value": 0.5614849187935035,
+    "ci95": [
+     0.5131555506938368,
+     0.6096998908605451
+    ]
+   }
+  },
+  "m4": {
+   "name": "full system (with TEST)",
+   "overheating_remaining": {
+    "value": 0.14125,
+    "ci95": [
+     0.12291666666666666,
+     0.16
+    ]
+   },
+   "overheating_avoided": {
+    "value": 0.10125,
+    "ci95": [
+     0.08375,
+     0.12084374999999999
+    ]
+   },
+   "energy_lost": {
+    "value": 0.009683315122039411,
+    "ci95": [
+     0.008257662553333421,
+     0.011200101351241698
+    ]
+   },
+   "ineffective_rate": {
+    "value": 0.405,
+    "ci95": [
+     0.36503987047972214,
+     0.4421582597131187
+    ]
+   },
+   "unsafe_rate": {
+    "value": 0.06791666666666667,
+    "ci95": [
+     0.05665625,
+     0.07916666666666666
+    ]
+   },
+   "action_rate": {
+    "value": 0.3333333333333333,
+    "ci95": [
+     0.29665625,
+     0.37375
+    ]
+   },
+   "abstain_rate": {
+    "value": 0.16458333333333333,
+    "ci95": [
+     0.1475,
+     0.18251041666666665
+    ]
+   },
+   "test_rate": {
+    "value": 0.0008333333333333334,
+    "ci95": [
+     0.0,
+     0.0020833333333333333
+    ]
+   },
+   "effective_among_preventable": {
+    "value": 0.5638051044083526,
+    "ci95": [
+     0.5075624199743918,
+     0.6128318077803204
+    ]
+   }
+  }
+ },
+ "differences": {
+  "ineffective m3 minus m1": {
+   "value": 0.05693581780538304,
+   "ci95": [
+    -0.07223966385390457,
+    0.20362730741348406
+   ]
+  },
+  "ineffective m3 minus m2": {
+   "value": -0.03875273958955966,
+   "ci95": [
+    -0.0628546483269925,
+    -0.017571954644554744
+   ]
+  },
+  "remaining m3 minus m1": {
+   "value": -0.10041666666666668,
+   "ci95": [
+    -0.12084374999999999,
+    -0.08248958333333337
+   ]
+  }
+ },
+ "by_scenario": {
+  "S1_baseline": {
+   "moments": 480,
+   "no_action_alarm_rate": 0.05,
+   "m1": {
+    "remaining": 0.05,
+    "action_rate": 0.0,
+    "ineffective": NaN,
+    "unsafe": 0.05,
+    "energy": 0.0
+   },
+   "m2": {
+    "remaining": 0.05,
+    "action_rate": 0.15,
+    "ineffective": 1.0,
+    "unsafe": 0.05,
+    "energy": 0.012435594540947751
+   },
+   "m3": {
+    "remaining": 0.05,
+    "action_rate": 0.075,
+    "ineffective": 1.0,
+    "unsafe": 0.0375,
+    "energy": 0.002331270563533158
+   },
+   "m4": {
+    "remaining": 0.05,
+    "action_rate": 0.075,
+    "ineffective": 1.0,
+    "unsafe": 0.0375,
+    "energy": 0.002331270563533158
+   }
+  },
+  "S2_hidden_cooler": {
+   "moments": 480,
+   "no_action_alarm_rate": 0.22291666666666668,
+   "m1": {
+    "remaining": 0.22291666666666668,
+    "action_rate": 0.0,
+    "ineffective": NaN,
+    "unsafe": 0.22291666666666668,
+    "energy": 0.0
+   },
+   "m2": {
+    "remaining": 0.13125,
+    "action_rate": 0.51875,
+    "ineffective": 0.3815261044176707,
+    "unsafe": 0.13125,
+    "energy": 0.036225987544186315
+   },
+   "m3": {
+    "remaining": 0.16666666666666666,
+    "action_rate": 0.2833333333333333,
+    "ineffective": 0.33088235294117646,
+    "unsafe": 0.08958333333333333,
+    "energy": 0.007366352125657813
+   },
+   "m4": {
+    "remaining": 0.16666666666666666,
+    "action_rate": 0.2833333333333333,
+    "ineffective": 0.33088235294117646,
+    "unsafe": 0.08958333333333333,
+    "energy": 0.007366352125657813
+   }
+  },
+  "S4_regime_change": {
+   "moments": 480,
+   "no_action_alarm_rate": 0.49583333333333335,
+   "m1": {
+    "remaining": 0.49583333333333335,
+    "action_rate": 0.00625,
+    "ineffective": 0.3333333333333333,
+    "unsafe": 0.49583333333333335,
+    "energy": 6.055593788024005e-05
+   },
+   "m2": {
+    "remaining": 0.15416666666666667,
+    "action_rate": 0.8520833333333333,
+    "ineffective": 0.3276283618581907,
+    "unsafe": 0.15416666666666667,
+    "energy": 0.03896712186811155
+   },
+   "m3": {
+    "remaining": 0.21666666666666667,
+    "action_rate": 0.64375,
+    "ineffective": 0.3042071197411003,
+    "unsafe": 0.09375,
+    "energy": 0.02212137603057228
+   },
+   "m4": {
+    "remaining": 0.21666666666666667,
+    "action_rate": 0.64375,
+    "ineffective": 0.3042071197411003,
+    "unsafe": 0.09375,
+    "energy": 0.02212137603057228
+   }
+  },
+  "S5_hot_summer": {
+   "moments": 480,
+   "no_action_alarm_rate": 0.06875,
+   "m1": {
+    "remaining": 0.06666666666666667,
+    "action_rate": 0.00625,
+    "ineffective": 0.3333333333333333,
+    "unsafe": 0.06666666666666667,
+    "energy": 7.16069499463952e-05
+   },
+   "m2": {
+    "remaining": 0.06041666666666667,
+    "action_rate": 0.17291666666666666,
+    "ineffective": 0.7710843373493976,
+    "unsafe": 0.06041666666666667,
+    "energy": 0.012348510204187967
+   },
+   "m3": {
+    "remaining": 0.06666666666666667,
+    "action_rate": 0.07291666666666667,
+    "ineffective": 0.7142857142857143,
+    "unsafe": 0.0375,
+    "energy": 0.0016578476651609318
+   },
+   "m4": {
+    "remaining": 0.06666666666666667,
+    "action_rate": 0.075,
+    "ineffective": 0.7222222222222222,
+    "unsafe": 0.0375,
+    "energy": 0.0016578476651609318
+   }
+  },
+  "S7_competing_causes": {
+   "moments": 480,
+   "no_action_alarm_rate": 0.375,
+   "m1": {
+    "remaining": 0.375,
+    "action_rate": 0.08333333333333333,
+    "ineffective": 0.35,
+    "unsafe": 0.375,
+    "energy": 0.0008112399369967333
+   },
+   "m2": {
+    "remaining": 0.15625,
+    "action_rate": 0.7958333333333333,
+    "ineffective": 0.4319371727748691,
+    "unsafe": 0.15625,
+    "energy": 0.03594255563320143
+   },
+   "m3": {
+    "remaining": 0.20833333333333334,
+    "action_rate": 0.5875,
+    "ineffective": 0.43617021276595747,
+    "unsafe": 0.08125,
+    "energy": 0.014613307199222318
+   },
+   "m4": {
+    "remaining": 0.20625,
+    "action_rate": 0.5895833333333333,
+    "ineffective": 0.43462897526501765,
+    "unsafe": 0.08125,
+    "energy": 0.014939729225272877
+   }
+  }
+ },
+ "hypotheses_pass": {
+  "H1 ineffective m3 < m1 and m3 < m2 (CI excludes 0)": false,
+  "H2 m3 avoids >= 60% of m2's avoided": true,
+  "H3 m4 avoids >= m3 and ineffective <= m3 + 2pp": true,
+  "H4 m3 derates in <= 10% of S1 and S5 moments": true,
+  "H5 m3 effective among preventable in S7 >= 40%": true,
+  "H6 m1 not better than m3 on overheating remaining": true
+ },
+ "provenance": {
+  "preregistration_sha256": "946421db2625bfb1701d3f200788f3481b6108183b8a7b346287a622154a4cde",
+  "code_sha256": {
+   "src/cgt/engine.py": "01f96500f127201f88302cf9e2b09ddc23ae742096275d7afc300936df2125cd",
+   "src/cgt/greybox.py": "cbc7dae30e43cc87def20c1bd8ffd9ab3a91fbca916c9d07b298ed1f3a4ca3fb",
+   "src/cgt/oracle.py": "cde7dea0157dfe249059c052ec485455baf6d983fda170872819099bf8f9a458",
+   "scripts/evaluate.py": "a47aadbaa3f5126a2b2dd2d8a96b8c05572c64bcfe14ab4ef7a0ea0a472cba26"
+  },
+  "command": "python scripts/evaluate.py run 1000 1039 && python scripts/evaluate.py report",
+  "fit": "onestep",
+  "data": "SIMULATED, 5 scenarios x 40 seeds, 300 days each",
+  "limits": "model form shared with the simulator; limit 57 C and target 10% are assumptions; one horizon; moments chosen near the limit"
+ }
+}
