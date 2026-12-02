@@ -4,6 +4,7 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+# raw datasets are never committed (size and CC BY-SA share-alike); see README
 data/real/*
 !data/real/.gitkeep
 *.zip

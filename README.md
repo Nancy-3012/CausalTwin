@@ -39,11 +39,11 @@ RMSE 2.14 C against 3.79 C for a no-change prediction. Simulated vs real mean oi
 **Known gap:** simulated idle oil runs about 3 C warmer than real; this does not affect the high-load regime where alarms occur.
 
 ## Reproduce
-    pip install -e . pytest
+    pip install -r requirements-lock.txt && pip install -e . pytest
     pytest                                   # 17 fidelity tests, a few seconds
     CGT_FARMA_DIR="<path>/Wind Farm A" python scripts/calibrate_from_farma.py
     CGT_FARMA_DIR="<path>/Wind Farm A" python scripts/calibrate_dynamics_farma.py
     python scripts/export_ground_truth.py
 
 ## Disclosure
-Built with AI assistance (Claude). Libraries: numpy, pandas, scipy, scikit-learn, pytest. Ideas (not code) from public wind-thermal and causal-verification repositories are listed in the project handoff.
+Built with AI assistance (Claude). Libraries: numpy, pandas, scipy, scikit-learn, tigramite (GPL-3.0), pytest. Ideas (not code) from public wind-thermal and causal-verification repositories are listed in the project handoff.
