@@ -15,7 +15,8 @@ a{color:var(--teal-ink)}
 .top{position:sticky;top:0;z-index:10;background:rgba(242,245,244,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 .top-in{max-width:1240px;margin:0 auto;padding:.7rem 1.5rem;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
 .mark{font-weight:800;font-variation-settings:"wdth" 118;letter-spacing:-.01em}
-.top nav{display:flex;gap:1.2rem;font-size:.95rem}
+.top nav{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.95rem}
+.top nav a{white-space:nowrap}
 .top nav a{color:var(--muted);text-decoration:none}
 .top nav a:hover{color:var(--ink);text-decoration:underline}
 .console{max-width:1240px;margin:0 auto;padding:1.6rem 1.5rem 3rem}

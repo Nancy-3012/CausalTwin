@@ -1,49 +1,75 @@
-# Gearbox causal twin (SNH'26 AI-01), work in progress
+# Gearbox causal twin (SNH'26, AI track SNH-AI-01)
 
-A causal digital twin for a wind turbine gearbox that will recommend the smallest safe power derate
-when the gearbox is heading towards a thermal limit, say what it costs in lost energy, and say when it
-must test first (TEST) or refuse (ABSTAIN). Status: day 1 of 4. Simulator and calibration are done;
-discovery, recommender, decision gate, evaluation and dashboard are not built yet.
+An AI that predicts what a power cut will do to a wind turbine gearbox, recommends the smallest power cut that keeps the oil below its limit, says what the cut costs in lost energy, and **refuses to act when the evidence is thin**.
 
-**Safety:** offline analysis and simulation only. Never connect to a real turbine controller.
+Safety: offline analysis and simulation only. Never connect this to a real turbine controller.
 
-## What exists
-| Part | Where | Status |
+## The problem and the idea
+Gearbox oil overheats on hot days at high load. The usual response is a fixed rule or a correlation model: "oil is hot when power is high, so reduce power". That fails when the cause is not power (a degraded cooler, a hot day) because cutting power then does little, and it wastes energy when the cooler is healthy.
+
+This project is a causal digital twin: a physics-based thermal model whose cooler capacity is a hidden state estimated from recent data. For a moment in time it:
+1. forecasts the oil temperature over the next 6 hours under many plausible futures,
+2. asks "what if power were capped by d percent?" for each d from 0 to 30 percent,
+3. recommends the smallest d that brings the alarm probability under target in every plausible explanation of the data (ACT), says no action is needed (CLEAR), or declines (ABSTAIN) when no safe, effective cut can be shown. Every decision comes with an evidence receipt.
+
+The pitch in one line: it understands the consequences of its recommendation, quantifies its uncertainty, and knows when it should not act.
+
+## Results (all SIMULATED unless marked REAL)
+The simulator is calibrated on real data but is not a real turbine. No real data contains a derate, so the effect of a power cut can only be checked in the simulator, where the true effect is known (oracle).
+
+Headline evaluation, pre-registered before it ran (`results/PREREGISTRATION.md`, commit 1f048a4). 200 runs, 2,400 decision moments, reference: with no action a true alarm occurs in 24.3 percent of moments.
+
+| Method | Overheating remaining | Energy lost |
 |---|---|---|
-| Declared thresholds | `src/cgt/config.py` | done (limits are labelled assumptions) |
-| Farm A loader | `src/cgt/data/farma.py` | done |
-| Thermal calibration from real Farm A | `scripts/calibrate_from_farma.py`, `scripts/calibrate_dynamics_farma.py` | done |
-| Calibrated simulator with ground truth | `src/cgt/sim/gearbox.py` | done |
-| Fidelity tests (17) | `tests/test_sim_fidelity.py` | passing |
-| Discovery, recommender, gate, evaluation, dashboard | not yet | planned |
+| Correlation what-if | 24.2% | 0.0% |
+| Causal, no gate | 11.0% | 2.7% |
+| Causal with gate (the product) | 14.2% | 1.0% |
 
-## Real data and licence
-Real data: CARE to Compare v6, Wind Farm A (EDP open data, 5 turbines, 10-minute SCADA), Zenodo, CC BY-SA 4.0 on the record read.
-Raw files are NOT in this repo. Set `CGT_FARMA_DIR` to the `Wind Farm A` folder and run the scripts.
-`results/farma_oil_by_power_ambient.csv` holds aggregated statistics only. Cite the dataset authors (Gueck, Roelofs, Faulstich) and EDP.
+The correlation model almost never acts (1.9 percent of moments) and avoids nothing. The gated twin gives up 63 percent less energy than the ungated causal model and avoids 77 percent as many alarms. Full table, failed hypotheses and caveats: `results/evaluation_v1.md`.
 
-## What the real data does and does not tell us (measured)
-* Farm A contains no derated operation: the data cannot show the effect of reducing power.
-* Power is almost determined by wind (R2 0.94), so their effects are hard to separate observationally.
-* The oil is held near 53 C by a thermostatic cooler once power passes about 45 percent; it rises further only on hot days at high power. The high-speed bearing rises steadily with power.
-* Temperatures are recorded in whole degrees.
-* The three labelled gearbox events show no thermal precursor in the weeks before them.
+Replication on fresh seeds with the same engine (exploratory): gate avoids 9.5 percent of moments' alarms against 10.1 percent in the headline run.
 
-## Simulator (SIMULATED, not validated against a real derate experiment)
-Capacity-limited cooler: the cooler removes the oil's excess above its setpoint up to a capacity that a hidden efficiency scales.
-So a derate helps the oil a lot only when the cooler is saturated or degraded; with a healthy cooler it does almost nothing.
-Parameters are measured from Farm A; the structural form is a modelling choice.
+REAL data check (`results/r1_real_heldout.md`): on five held-out real turbines the rollout-fitted thermal model predicts 6 h oil temperature with an error of 2.3 to 3.0 C against 5.1 to 5.9 C for repeating the last reading.
 
-Calibration quality (`results/farma_dynamics_fit.json`, held-out turbine, open-loop 6 h):
-RMSE 2.14 C against 3.79 C for a no-change prediction. Simulated vs real mean oil by power and ambient bin: RMSE 1.9 C.
-**Known gap:** simulated idle oil runs about 3 C warmer than real; this does not affect the high-load regime where alarms occur.
+## What did not work (reported, not hidden)
+- **Better prediction did not give better decisions.** The model fit that predicts real temperatures best made worse decisions in the simulator (abstains 30.5 vs 15.7 percent, cuts power in 20 to 22 percent of healthy-cooler moments vs 6 to 7 percent). `results/evaluation_v2.md`.
+- **Why:** that fit runs about 0.4 C warm at the 6 h peak, which doubles the predicted alarm risk near the limit (`results/cut_investigation_findings.md`). An oracle-free backtest calibration (`src/cgt/calibration.py`) halved the inflation and cut abstentions, but did not meet the pre-declared bar (`results/calibration_validation.md`). So the shipped engine uses the original one-step fit.
+- **Open inconsistency:** the real-data check validates the rollout fit, not the shipped one-step fit (3.4 C against 5.1 C for repeating the last reading on turbine 21).
+- About 40 percent of recommended cuts lower the true 6 h peak by less than 0.3 C. The simulator evaluation is pre-registered; four of seven hypotheses in the second evaluation failed and are listed as failed.
+- **Unsafe calls exist:** 3 to 6 percent of moments end in a true alarm after a CLEAR or ACT decision. This is reported in every table.
+
+## Limits
+- The simulator shares its model form with the engine. Results show the method works when the structure is right, not that real gearboxes follow it.
+- Causal-graph discovery (PCMCI+ with Tigramite) is a prototype (`src/cgt/discovery.py`, `results/discovery_findings.md`). It is not part of the decision engine or the demo yet, so the dynamic causal graph is not shown.
+- The oil limit (57 C) is an assumption (`src/cgt/config.py`), not a manufacturer value.
+- Farm A has no derated operation, so effects of a derate are never validated on real data.
+- Idle simulated oil runs about 3 C warmer than real; this does not affect the high-load regime where alarms occur.
+- **Future work (TEST):** a safe test derate to tell a degraded cooler from a healthy one was built and then removed from the product: in this thermal structure a small derate gives both explanations the same oil temperature (`results/watch_investigation_findings.md`). A cooler-return temperature signal (available in Kelmarsh-type SCADA, absent from Farm A) would make the hidden cooler state observable.
+
+## Repository map
+| Part | Where |
+|---|---|
+| Thermal model | `src/cgt/greybox.py` |
+| Decision engine (CLEAR, ACT, ABSTAIN) and evidence receipt | `src/cgt/engine.py` |
+| Calibration (backtest offset) | `src/cgt/calibration.py` |
+| Simulator with hidden ground truth, oracle | `src/cgt/sim/gearbox.py`, `src/cgt/oracle.py` |
+| Real data loader | `src/cgt/data/farma.py` |
+| Evaluations | `scripts/evaluate.py`, `scripts/calibrate_eval.py`, `scripts/calibrate_report.py` |
+| Demo page (static) | `site/index.html` |
+| Design and decisions | `ARCHITECTURE.md` |
+| Every number | `results/` (pre-registrations, per-run files, metrics JSON, findings) |
 
 ## Reproduce
     pip install -r requirements-lock.txt && pip install -e . pytest
-    pytest                                   # 17 fidelity tests, a few seconds
-    CGT_FARMA_DIR="<path>/Wind Farm A" python scripts/calibrate_from_farma.py
-    CGT_FARMA_DIR="<path>/Wind Farm A" python scripts/calibrate_dynamics_farma.py
-    python scripts/export_ground_truth.py
+    pytest                                                      # 33 tests, about 20 seconds
+    python scripts/evaluate.py run 1000 1039 && python scripts/evaluate.py report   # headline evaluation
+    python scripts/export_demo.py                               # rebuilds site/data from the engine
+    # open site/index.html in a browser (no server needed)
 
-## Disclosure
-Built with AI assistance (Claude). Libraries: numpy, pandas, scipy, scikit-learn, tigramite (GPL-3.0), pytest. Ideas (not code) from public wind-thermal and causal-verification repositories are listed in the project handoff.
+Real-data steps need the dataset (not in this repo): set `CGT_FARMA_DIR` to the `Wind Farm A` folder, then run `scripts/calibrate_from_farma.py`, `scripts/calibrate_dynamics_farma.py`, `scripts/real_r1.py`.
+
+## Data and licence
+Real data: CARE to Compare v6, Wind Farm A (EDP open data, 5 turbines, 10-minute SCADA), Zenodo, CC BY-SA 4.0. Cite Gueck, Roelofs and Faulstich, and EDP. Raw files are not in this repo; `results/farma_oil_by_power_ambient.csv` holds aggregated statistics only. Libraries: numpy, pandas, scipy, scikit-learn, pytest; tigramite (GPL-3.0) is used only in the exploratory causal-discovery prototype.
+
+## AI disclosure
+Built by Nancy as an individual entry with AI assistance (Claude) for code, analysis and drafting. All reported numbers are produced by the committed scripts; ideas, not code, were taken from public wind-thermal and causal-verification repositories listed in the project notes.

@@ -288,7 +288,7 @@
   window.addEventListener("resize", function () { });
 
   (function limitsNumber() {
-    var E = D.evaluation_v2 || D.evaluation_v1, n = $("ineff"); if (n) n.textContent = Math.round(E.methods.m3.ineffective_rate.value * 10) + " in 10";
+    var E = D.evaluation_v1 || D.evaluation_v2, n = $("ineff"); if (n) n.textContent = Math.round(E.methods.m3.ineffective_rate.value * 10) + " in 10";
   })();
   buildTabs(); buildEvalTabs(); renderReal();
   // start on the success case; glide the slider from 0 to the twin's choice
