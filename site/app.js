@@ -355,7 +355,7 @@
   (function causalGraph() {
     var G = window.GRAPH, svg = $("graph-svg"); if (!G || !svg) return;
     var NAMES = { wind: "Wind", ambient: "Ambient", power: "Power", oil: "Oil temp", bearing: "Bearing temp", gen_rpm: "Generator speed", derate: "Power cut", cooler: "Cooler capacity" };
-    var POS = { derate: [80, 40], wind: [80, 140], ambient: [80, 262], power: [330, 92], cooler: [330, 352], oil: [570, 250], gen_rpm: [680, 50], bearing: [680, 352] };
+    var POS = { derate: [80, 44], wind: [80, 176], ambient: [80, 318], power: [320, 96], cooler: [320, 412], oil: [560, 270], gen_rpm: [680, 44], bearing: [680, 412] };
     var SUB = { derate: "set by the operator", cooler: "never observed", oil: "what must stay cool", wind: "weather", ambient: "weather" };
     var SCN = { S7_competing_causes: "Worn cooler", S5_hot_summer: "Healthy cooler" }, RGN = { ALL: "All weather", MILD: "Mild (under 26 °C)", HOT_WINDY: "Hot and windy" };
     var sel = { sc: Object.keys(G.scenarios)[0], rg: "ALL" }, W = 116, H = 46;
@@ -383,11 +383,11 @@
       svg.appendChild(el("desc", { id: "graph-desc" }, null, "Links are listed in the table beside the picture."));
       var defs = el("defs", {}, svg);
       [["t", "#145F5A"], ["a", "#C77D0A"], ["g", "#8794A0"]].forEach(function (m) { var mk = el("marker", { id: "ah-" + m[0], viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 11, markerHeight: 11, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs); el("path", { d: "M0,0 L10,5 L0,10 z", fill: m[1] }, mk); });
-      var pairCount = {};
+      var pairCount = {}, labels = [];
       function addEdge(a, b, o) {
-        var k = a + b, n = pairCount[k] = (pairCount[k] || 0) + 1, bend = (n - 1) * 26 * (n % 2 ? 1 : -1) + (o.bend || 0);
+        var k = a + b, n = pairCount[k] = (pairCount[k] || 0) + 1, bend = (n - 1) * 38 * (n % 2 ? 1 : -1) + (o.bend || 0);
         var P = edgePath(a, b, bend), path = el("path", { d: P.d, class: "gedge", stroke: o.color, "stroke-width": o.w, "stroke-dasharray": o.dash || "none", "marker-end": "url(#ah-" + o.mk + ")", opacity: o.op || 1 }, svg);
-        if (o.label) el("text", { x: P.lx, y: P.ly, class: "glabel" }, svg, o.label);
+        if (o.label) labels.push([P.lx, P.ly - 3, o.label]);
       }
       // by-design links (known mechanics, not discovered)
       addEdge("derate", "power", { color: "#145F5A", w: 2.5, mk: "t", label: "by design" });
@@ -404,18 +404,22 @@
         var cls = "gnode" + (n === "cooler" ? " hidden" : "") + (n === "derate" ? " lever" : "") + (n === "oil" ? " target" : ""), g = el("g", { class: cls, transform: "translate(" + (POS[n][0] - W / 2) + "," + (POS[n][1] - H / 2) + ")" }, svg);
         el("rect", { width: W, height: H, rx: 8 }, g); el("text", { x: W / 2, y: SUB[n] ? 20 : 28 }, g, NAMES[n]); if (SUB[n]) el("text", { x: W / 2, y: 36, class: "sub" }, g, SUB[n]);
       });
+      labels.forEach(function (l) { el("text", { x: l[0], y: l[1], class: "glabel" }, svg, l[2]); });
+      el("text", { x: 12, y: 468, style: "font-size:12px;font-weight:700;fill:#8A5300;text-anchor:start" }, svg, "SIMULATED DATA. \u201cTrue\u201d means the simulator\u2019s known graph, not a real turbine.");
       // key
       $("gkey").innerHTML = '<span><i style="border-color:#145F5A"></i>matches the simulator’s true graph</span><span><i style="border-color:#C77D0A"></i>extra link, not in the true graph</span><span><i style="border-color:#8794A0;border-top-style:dotted"></i>true link the search missed or hidden cause</span><span>solid: seen in at least ' + Math.round(G.stable_threshold * 100) + '% of windows; dashed: 50 to ' + Math.round(G.stable_threshold * 100) + '%; thicker means a stronger link</span>';
       // side panel
       var po = R.edges.filter(function (e) { return e.source === "power" && e.target === "oil" && e.lag === 1; })[0], n = R.windows_used, side = $("gside"), nTrue = G.true_observed_links.length;
       var html = '<h3>' + SCN[sel.sc] + ', ' + RGN[sel.rg].toLowerCase() + '</h3>';
       html += '<p class="big">' + R.true_found.length + ' of ' + nTrue + ' true links found reliably, ' + R.extra_stable.length + ' extra.</p>';
+      html += '<p class="gwhy"><b>Why this matters for a power cut.</b> The twin asks whether changing power can lower the future gearbox temperature. It does not treat a correlation as proof that a cut will work: the recommendation comes from the forecast model and the simulator check, and this graph shows where the data support a power effect at all.</p>';
       html += '<p>Power into oil, the link a power cut relies on: ' + (po ? '<b>seen in ' + Math.round(po.freq * n) + ' of ' + n + ' windows</b>' + (po.stable ? ' (reliable)' : ' (not reliable)') : '<b>never seen</b>') + '.</p>';
       html += '<p>' + (sel.rg === "ALL" ? "" : "This regime covers about " + Math.round(R.regime_share_mean * 100) + "% of the readings" + (R.windows_skipped ? "; " + R.windows_skipped + " of " + (n + R.windows_skipped) + " windows had too few of them and were skipped" : "") + ". ") + 'Bearing temperature and generator speed move with the oil, but they are effects: changing them changes nothing. The only lever is the power cut.</p>';
-      html += '<table class="gtable"><caption class="sr">Links seen in at least 15% of windows</caption><thead><tr><th>Link</th><th>When</th><th class="n">Seen</th><th class="n">Strength</th><th>Truth</th></tr></thead><tbody>';
-      R.edges.forEach(function (e) { html += "<tr><td>" + NAMES[e.source] + " → " + NAMES[e.target] + "</td><td>" + lagTxt(e.lag) + '</td><td class="n">' + Math.round(e.freq * 100) + '%</td><td class="n">' + e.median_partial_corr.toFixed(2) + "</td><td>" + (e.true ? "true" : "extra") + "</td></tr>"; });
-      R.true_missed.forEach(function (l) { html += "<tr><td>" + NAMES[l[0]] + " → " + NAMES[l[1]] + "</td><td>" + lagTxt(l[2]) + '</td><td class="n">–</td><td class="n">–</td><td>missed</td></tr>'; });
-      html += "</tbody></table>";
+      html += '<dl class="gdefs"><dt>Seen</dt><dd>The share of the 120-day windows in which the link was found. 100% means every window; below 80% is treated as not reliable.</dd><dt>Strength</dt><dd>How strongly the cause moves the effect once the other variables are accounted for (a partial correlation, from -1 to 1). 0 means no link; the sign shows the direction; values near 0.1 are weak.</dd><dt>In simulator\u2019s graph?</dt><dd>Whether the link is part of the cause-and-effect structure the simulator was built with. That is a check of the search method on simulated data. It does not prove the link holds on any real turbine.</dd></dl>';
+      html += '<table class="gtable"><caption class="sr">Links seen in at least half of the windows</caption><thead><tr><th>Link</th><th>When</th><th class="n">Seen</th><th class="n">Strength</th><th>In simulator\u2019s graph?</th></tr></thead><tbody>';
+      R.edges.filter(function (e) { return e.freq >= 0.5; }).forEach(function (e) { html += "<tr><td>" + NAMES[e.source] + " → " + NAMES[e.target] + "</td><td>" + lagTxt(e.lag) + '</td><td class="n">' + Math.round(e.freq * 100) + '%</td><td class="n">' + e.median_partial_corr.toFixed(2) + "</td><td>" + (e.true ? "yes" : "no, extra") + "</td></tr>"; });
+      R.true_missed.forEach(function (l) { html += "<tr><td>" + NAMES[l[0]] + " → " + NAMES[l[1]] + "</td><td>" + lagTxt(l[2]) + '</td><td class="n">–</td><td class="n">–</td><td>yes, but missed</td></tr>'; });
+      html += "</tbody></table><p class=\"note\">Links seen in fewer than half the windows are not listed here; the full list is in results/graph_stability.json.</p>";
       side.innerHTML = html;
     }
     draw();

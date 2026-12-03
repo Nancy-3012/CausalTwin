@@ -159,3 +159,8 @@ code{font-size:.9em;background:var(--bg2);padding:.05rem .3rem;border-radius:3px
 .ghyp li{margin:.25rem 0}
 .gscroll{overflow-x:auto}
 @media (max-width:700px){#graph-svg{min-width:640px}}
+.badge.sim.big{font-size:.95rem;padding:.35rem .8rem;border:1.5px solid var(--amber-ink)}
+.gdefs{margin:.6rem 0 0;font-size:.88rem;color:var(--muted);background:var(--bg2);border-radius:8px;padding:.6rem .8rem}
+.gdefs dt{font-weight:700;color:var(--ink);margin-top:.35rem}.gdefs dt:first-child{margin-top:0}
+.gdefs dd{margin:.1rem 0 0}
+.gwhy{border-left:3px solid var(--teal);padding-left:.7rem;color:var(--ink)!important}
