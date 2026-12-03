@@ -134,7 +134,8 @@ code{font-size:.9em;background:var(--bg2);padding:.05rem .3rem;border-radius:3px
 .gcontrols{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:center;margin:1rem 0 .8rem}
 .gcontrols .lbl{font-size:.9rem;color:var(--muted);margin-right:.4rem}
 .gwrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:2rem;align-items:start}
-@media (max-width:900px){.gwrap{grid-template-columns:1fr}}
+@media (max-width:900px){.gwrap{grid-template-columns:minmax(0,1fr)}}
+.gwrap>*{min-width:0}
 #graph-svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--rule);border-radius:8px}
 #graph-svg text{font-family:var(--font)}
 .gnode rect{fill:#fff;stroke:var(--ink);stroke-width:1.5}

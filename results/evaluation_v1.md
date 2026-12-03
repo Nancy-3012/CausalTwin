@@ -14,7 +14,7 @@ Among 431 preventable moments (a derate within the cap would have prevented a tr
 
 ## Pre-registered hypotheses
 - H1 FAILED. Method 3 is below method 2 on ineffective rate (difference -3.9 points, CI -6.3 to -1.8) but not demonstrably below method 1 (difference +5.7, CI -7.2 to +20.4), because method 1 almost never acts (1.9 percent), so its rate rests on about 45 moments.
-- H2 passed (10.1 vs 13.2 percent avoided: 77 percent).
+- H2 passed (10.1 vs 13.2 percent avoided: 76 percent from the exact values).
 - H3 passed, but only because TEST fired in 3 of 2,400 moments, so method 4 equals method 3.
 - H4 passed (method 3 derates in 7 percent of S1 and S5 moments).
 - H5 passed (positive control: 56 percent effective among preventable S7 moments; the pre-registered bar was 40).
@@ -22,7 +22,7 @@ Among 431 preventable moments (a derate within the cap would have prevented a tr
 
 ## What the numbers say, and what they do not
 - The correlation what-if is useless here: it recommends a derate in 1.9 percent of moments and avoids no overheating. The causal twin avoids 10 to 13 percent of all moments' alarms (about 40 to 54 percent of the alarms that would otherwise occur).
-- The gate buys efficiency, not coverage: method 3 gives up 63 percent less energy (1.0 vs 2.7 percent) and avoids 77 percent as many alarms as method 2. Method 2 is better at preventing alarms (11.0 vs 14.2 percent remaining). The gate's lower unsafe rate (6.8 vs 11.0) is partly because ABSTAIN (16.5 percent) does not count as unsafe; those moments are flagged for inspection but still overheat.
+- The gate buys efficiency, not coverage: method 3 gives up 65 percent less energy (0.96 vs 2.72 percent, exact values) and avoids 76 percent as many alarms as method 2. (Corrected 3 Dec 2026 from 63 and 77, which were computed from rounded figures; the page computes it from the exact values.) Method 2 is better at preventing alarms (11.0 vs 14.2 percent remaining). The gate's lower unsafe rate (6.8 vs 11.0) is partly because ABSTAIN (16.5 percent) does not count as unsafe; those moments are flagged for inspection but still overheat.
 - The ineffective rate is high for every causal method (about 40 percent). In S1 and S5 (healthy cooler) the few derates the gate recommends are ineffective (100 and 71 percent). The 0.3 C threshold is also strict for a 6 h peak that can occur before a derate has had time to act, which inflates the rate. Not tuned.
 - TEST is inert: it fired 3 times in 2,400 moments. Diagnosis (development check on seed 1003, not part of the evaluation): the expected gap in oil between the low-capacity and high-capacity explanations after a stepped derate is 0.00 to 0.02 C. In this thermal structure a derate that leaves the cooler unsaturated makes both explanations predict the same oil temperature, so a derate step cannot tell them apart. The information-gain ranking correctly reports about 0 bits, so the engine ABSTAINs instead. This is a finding about the design, not a threshold to tune.
 - All of this is simulator-oracle evidence with a model form shared with the simulator. Nothing here is evidence about real turbines or real derate effects.

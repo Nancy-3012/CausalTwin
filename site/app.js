@@ -252,6 +252,7 @@
   }
 
   /* ---------- real data ---------- */
+  var r1 = function (x) { return (Math.round(x * 10 + 1e-9) / 10).toFixed(1); }; // stored values have 2 decimals; round half up so 2.15 reads 2.2
   function renderReal() {
     var body = $("real-body"); if (!D.r1_real) return; body.innerHTML = "";
     var grid = h("div", { class: "bars" });
@@ -262,8 +263,8 @@
         var d = h("div");
         var s = el("svg", { viewBox: "0 0 560 56", role: "img", "aria-label": "Forecast error for turbine " + t.held_out_asset + ", " + p[1] });
         var X = function (v) { return 4 + v / 7 * 300; };
-        el("rect", { x: 4, y: 4, width: X(a.rmse_360min) - 4, height: 19, fill: "#1F8A83", rx: 2 }, s); el("text", { x: X(a.rmse_360min) + 7, y: 18, style: "font-size:14px;font-weight:700;fill:#0F2236" }, s, a.rmse_360min.toFixed(1) + " °C twin");
-        el("rect", { x: 4, y: 28, width: X(a.persistence_rmse_360min) - 4, height: 19, fill: "#B8C3CB", rx: 2 }, s); el("text", { x: X(a.persistence_rmse_360min) + 7, y: 42, style: "font-size:14px;fill:#566677" }, s, a.persistence_rmse_360min.toFixed(1) + " °C if we just repeat the current temperature");
+        el("rect", { x: 4, y: 4, width: X(a.rmse_360min) - 4, height: 19, fill: "#1F8A83", rx: 2 }, s); el("text", { x: X(a.rmse_360min) + 7, y: 18, style: "font-size:14px;font-weight:700;fill:#0F2236" }, s, r1(a.rmse_360min) + " °C twin");
+        el("rect", { x: 4, y: 28, width: X(a.persistence_rmse_360min) - 4, height: 19, fill: "#B8C3CB", rx: 2 }, s); el("text", { x: X(a.persistence_rmse_360min) + 7, y: 42, style: "font-size:14px;fill:#566677" }, s, r1(a.persistence_rmse_360min) + " °C if we just repeat the current temperature");
         d.appendChild(s); grid.appendChild(d);
       });
     });
@@ -280,7 +281,7 @@
     if (d === 0) return "With no cut, the simulator's true peak is " + v0.peak_without_c.toFixed(1) + " °C" + (v0.alarm_without ? ": the limit is crossed." : ": the limit is not crossed.");
     var t = "Simulator truth at a " + pct(d, d * 1000 % 10 ? 1 : 0) + " cut: peak " + v.peak_with_c.toFixed(1) + " °C against " + v.peak_without_c.toFixed(1) + " °C with no cut. ";
     t += v.alarm_without && !v.alarm_with ? "The cut avoids an alarm. " : (v.alarm_without && v.alarm_with ? "The limit is still crossed. " : "No alarm either way, so the cut gains nothing. ");
-    return t + "Energy given up " + pct(v.energy_lost, 1) + ".";
+    var c = cand(m, d); return t + "Energy actually given up " + pct(v.energy_lost, 1) + (c ? " (the twin forecast " + pct(c.energy_cost, 1) + " using power paths from similar past days)." : ".");
   }
   $("verify").addEventListener("click", function () {
     st.verify = !st.verify; this.setAttribute("aria-pressed", String(st.verify)); this.textContent = st.verify ? "Hide simulator truth" : "Check against the simulator";
@@ -308,7 +309,9 @@
   function showResult(j) {
     var line = "Analysed in " + j.seconds.toFixed(1) + " s. Oil now " + Math.round(j.oil_now) + " °C, ambient " + Math.round(j.ambient_now) + " °C, power " + Math.round(j.power_now_share * 100) + "% of rated.";
     if (!j.moment) {
-      status(line); var box = $("try-result"); box.innerHTML = ""; var d = h("div", { class: "try-res" }); d.appendChild(h("h3")).textContent = "No recommendation";
+      var wasLive = M().kind === "live";
+      D.moments = D.moments.filter(function (m) { return m.kind !== "live"; }); buildTabs(); if (wasLive) selectMoment(0);   // never leave an older answer on screen under a refusal
+      status(line + " Nothing is drawn in the demo above for this input."); var box = $("try-result"); box.innerHTML = ""; var d = h("div", { class: "try-res" }); d.appendChild(h("h3")).textContent = "No recommendation";
       d.appendChild(h("p")).textContent = j.headline || j.why; box.appendChild(d); return;
     }
     status(line + " The answer is open in the demo above.");

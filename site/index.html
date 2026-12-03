@@ -148,7 +148,7 @@
       <li>The 57 &deg;C limit, the 10% risk target and the 30% cut cap are assumptions. The real alarm limit is not in the data.</li>
       <li>About <span id="ineff">4 in 10</span> of the cuts the twin recommends are ineffective by a strict test (peak oil falls by less than 0.3 &deg;C). One moment above shows one.</li>
       <li>A test step that could tell a healthy cooler from a degraded one did not work in this design, so it is not part of the product. A cooler-return temperature signal, present in some other SCADA systems and absent from Farm A, would be the way to add it.</li>
-      <li>The thermal model was checked on real turbines with a fit that predicts temperatures well. The decision engine uses a different fit of the same model, because that one made better decisions in simulation. Its real-data accuracy is weaker (near the limit it barely beats repeating the last reading).</li>
+      <li>The thermal model was checked on real turbines with a fit that predicts temperatures well. The decision engine uses a different fit of the same model, because that one made better decisions in simulation. Its real-data accuracy is weaker: it was checked on one turbine only (turbine 21), where near the limit its 6 hour error was 4.3 &deg;C against 4.5 &deg;C for repeating the last reading (results/evaluation_v2.md).</li>
       <li>Your own situation: the live analysis refuses outside the range the twin was tested in (oil about 53 to 56.5 &deg;C, ambient 20 &deg;C or more). It uses one model fitted ahead of time on simulated data, so pasted real readings are analysed with a model that has not been fitted to that turbine.</li>
       <li>Only offline analysis. The twin never talks to a turbine controller.</li>
     </ul>
@@ -158,7 +158,7 @@
 
 <footer class="foot">
   <div class="band-in">
-    <p>Built for SpectoV National Hackathon SNH'26, track AI-01. Individual entry. Built with AI assistance (Claude), disclosed as the rules require; every number on this page is produced by a script in the repository and exported, none is typed by hand.</p>
+    <p>Built for SpectoV National Hackathon SNH'26, track AI-01. Individual entry. Built with AI assistance (Claude), disclosed as the rules require; every result number on this page is read from files that scripts in the repository produce (tests/test_published.py checks this); the assumptions and test thresholds named in the limits are typed constants and are labelled as such.</p>
     <p>Real data: CARE to Compare, Wind Farm A (EDP open data), CC BY-SA 4.0. Tools: Python, NumPy, pandas, scikit-learn, SciPy, Tigramite (GPL-3.0).</p>
   </div>
 </footer>

@@ -31,7 +31,7 @@ Headline evaluation, pre-registered before it ran (`results/PREREGISTRATION.md`,
 | Causal, no gate | 11.0% | 2.7% |
 | Causal with gate (the product) | 14.2% | 1.0% |
 
-The correlation model almost never acts (1.9 percent of moments) and avoids nothing. The gated twin gives up 63 percent less energy than the ungated causal model and avoids 77 percent as many alarms. Full table, failed hypotheses and caveats: `results/evaluation_v1.md`.
+The correlation model almost never acts (1.9 percent of moments) and avoids nothing. The gated twin gives up 65 percent less energy than the ungated causal model (exact values 0.96 against 2.72 percent) and avoids 76 percent as many alarms (10.1 against 13.2 percent). Full table, failed hypotheses and caveats: `results/evaluation_v1.md`.
 
 Replication on fresh seeds with the same engine (exploratory): gate avoids 9.5 percent of moments' alarms against 10.1 percent in the headline run.
 
@@ -68,7 +68,7 @@ REAL data check (`results/r1_real_heldout.md`): on five held-out real turbines t
 
 ## Reproduce
     pip install -r requirements-lock.txt && pip install -e . pytest
-    pytest                                                      # 65 tests, about 20 seconds
+    pytest                                                      # 73 tests, about 20 seconds, including `tests/test_published.py`, which ties the numbers shown on the site and in this README to the results files and code constants
     python scripts/evaluate.py run 1000 1039 && python scripts/evaluate.py report   # headline evaluation
     python scripts/export_demo.py                               # rebuilds the four precomputed examples from the engine
     python scripts/serve.py                                     # site plus live analysis at http://localhost:8000
