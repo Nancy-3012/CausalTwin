@@ -84,3 +84,10 @@ def test_vercel_copy_is_in_sync_and_importable():
         code, text = mod.service.handle_request(json.dumps(GOOD).encode()); assert code == 200 and json.loads(text)["decision"] == "ACT"
     finally:
         sys.path.remove("site")
+
+
+def test_absurd_numbers_are_rejected_not_crashed():
+    import json
+    for bad in (10 ** 400, float("inf"), float("nan"), "25", [25], True):
+        code, text = service.handle_request(json.dumps({"mode": "situation", "ambient_c": bad, "power_pct": 80, "cooler_pct": 90}, allow_nan=True).encode())
+        assert code == 400 and json.loads(text)["ok"] is False

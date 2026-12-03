@@ -68,7 +68,7 @@ REAL data check (`results/r1_real_heldout.md`): on five held-out real turbines t
 
 ## Reproduce
     pip install -r requirements-lock.txt && pip install -e . pytest
-    pytest                                                      # 73 tests, about 20 seconds, including `tests/test_published.py`, which ties the numbers shown on the site and in this README to the results files and code constants
+    pytest                                                      # 74 tests, about 20 seconds, including `tests/test_published.py`, which ties the numbers shown on the site and in this README to the results files and code constants
     python scripts/evaluate.py run 1000 1039 && python scripts/evaluate.py report   # headline evaluation
     python scripts/export_demo.py                               # rebuilds the four precomputed examples from the engine
     python scripts/serve.py                                     # site plus live analysis at http://localhost:8000
@@ -77,6 +77,8 @@ REAL data check (`results/r1_real_heldout.md`): on five held-out real turbines t
 Real-data steps need the dataset (not in this repo): set `CGT_FARMA_DIR` to the `Wind Farm A` folder, then run `scripts/calibrate_from_farma.py`, `scripts/calibrate_dynamics_farma.py`, `scripts/real_r1.py`.
 
 ## Data and licence
+The code in this repository is MIT licensed (`LICENSE`). Evidence for judges: `JUDGES.md`; every claim with its proof: `CLAIMS.md`.
+
 Real data: CARE to Compare v6, Wind Farm A (EDP open data, 5 turbines, 10-minute SCADA), Zenodo, CC BY-SA 4.0. Cite Gueck, Roelofs and Faulstich, and EDP. Raw files are not in this repo; `results/farma_oil_by_power_ambient.csv` holds aggregated statistics only. Libraries: numpy, pandas, scipy, scikit-learn, pytest; tigramite (GPL-3.0) is used only in the exploratory causal-discovery prototype.
 
 ## AI disclosure

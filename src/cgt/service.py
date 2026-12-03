@@ -56,7 +56,11 @@ def _static_predict(grid, power, ambient):
 
 def _num(d, key, lo, hi, default=None):
     v = d.get(key, default)
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not np.isfinite(v):
+    try:
+        ok = isinstance(v, (int, float)) and not isinstance(v, bool) and bool(np.isfinite(float(v)))
+    except (OverflowError, ValueError):
+        ok = False
+    if not ok:
         raise InputError(f"{key} must be a number")
     if not lo <= v <= hi:
         raise InputError(f"{key} must be between {lo} and {hi}")
