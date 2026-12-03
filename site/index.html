@@ -7,6 +7,7 @@
 <meta name="description" content="A causal digital twin for a wind turbine gearbox. It predicts what a power cut will do to the oil temperature, recommends the smallest safe cut, and abstains when it cannot tell. Simulated data calibrated on real Wind Farm A SCADA.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,7 +15,7 @@
 <header class="top">
   <div class="top-in">
     <span class="mark">Gearbox Causal Twin</span>
-    <nav aria-label="Sections"><a href="#console">Demo</a><a href="#receipt">Evidence</a><a href="#scoreboard">Scoreboard</a><a href="#real">Real turbines</a><a href="#limits">Limits</a></nav>
+    <nav aria-label="Sections"><a href="#console">Demo</a><a href="#try">Try it</a><a href="#receipt">Evidence</a><a href="#scoreboard">Scoreboard</a><a href="#real">Real turbines</a><a href="#limits">Limits</a></nav>
   </div>
 </header>
 
@@ -26,6 +27,7 @@
   </div>
 
   <div class="moments" role="tablist" aria-label="Choose a moment to inspect" id="moments"></div>
+  <p class="editlive" id="editlive" hidden><a href="#try">Change this situation</a></p>
 
   <div class="stage">
     <div class="chartcol">
@@ -56,6 +58,42 @@
     </div>
 
     <aside class="verdict" id="verdict" aria-live="polite" aria-label="The twin's decision"></aside>
+  </div>
+</section>
+
+<section id="try" class="band alt" aria-labelledby="h-try">
+  <div class="band-in">
+    <h2 id="h-try">Try a situation of your own</h2>
+    <p class="sub">The real decision engine analyses it on the spot, the same code the tests run. Build a simulated day with the sliders, or paste three days of your own readings. The answer opens in the demo above.</p>
+    <div class="seg" role="group" aria-label="How to enter a situation" id="tryseg">
+      <button type="button" aria-pressed="true" data-t="build">Build a situation</button>
+      <button type="button" aria-pressed="false" data-t="data">Paste your data</button>
+    </div>
+    <div id="try-build" class="trybox">
+      <p class="hint" style="min-height:0;margin-top:1rem">Start from an example, then change anything. The twin was tested where the oil is close to its limit (about 53 to 56.5 °C, ambient 20 °C or more); elsewhere it says so and declines.</p>
+      <div class="presets" id="presets" role="group" aria-label="Example situations"></div>
+      <div class="tryform">
+        <div class="field"><label for="f-amb">Ambient temperature <output id="o-amb" for="f-amb"></output></label><input type="range" id="f-amb" min="10" max="40" step="1" value="31"></div>
+        <div class="field"><label for="f-pow">Power now, share of rated <output id="o-pow" for="f-pow"></output></label><input type="range" id="f-pow" min="20" max="100" step="1" value="89"></div>
+        <div class="field"><label for="f-cool">Cooler health <output id="o-cool" for="f-cool"></output></label><input type="range" id="f-cool" min="50" max="100" step="1" value="86"></div>
+        <div class="field"><label for="f-out">Power over the next 6 hours</label><select id="f-out"><option value="steady">Stays the same</option><option value="rising">Rises</option><option value="falling">Falls</option></select></div>
+        <div class="field"><label for="f-hour">Hour of the day</label><select id="f-hour"></select></div>
+        <div class="field"><label for="f-seed">Weather variation <output id="o-seed" for="f-seed"></output></label><input type="range" id="f-seed" min="0" max="999" step="1" value="118"></div>
+      </div>
+      <div class="actions"><button type="button" class="btn" id="go-build">Analyse this situation</button><button type="button" class="btn ghost" id="go-random">Another random day</button></div>
+    </div>
+    <div id="try-data" class="trybox" hidden>
+      <p class="hint" style="min-height:0;margin-top:1rem">Paste 10 minute readings with a header row: <code>oil,power,ambient</code>. Power is the share of rated power (1 is rated). The last 433 rows (3 days) are used. The analysis does not store your data. There is no ground truth for your own data, so the simulator check is not offered.</p>
+      <textarea id="csv" rows="7" spellcheck="false" aria-label="Paste your readings as CSV" placeholder="oil,power,ambient&#10;54,0.81,31.2&#10;..."></textarea>
+      <div class="actions" style="margin-top:.8rem">
+        <label class="field" style="margin:0">Hour of the last row <select id="d-hour"></select></label>
+        <button type="button" class="btn ghost" id="load-sample">Load a sample file</button>
+        <label class="btn ghost filebtn">Choose a CSV file<input type="file" id="csv-file" accept=".csv,.txt,text/csv,text/plain"></label>
+        <button type="button" class="btn" id="go-data">Analyse my data</button>
+      </div>
+    </div>
+    <p id="try-status" class="try-status" aria-live="polite"></p>
+    <div id="try-result"></div>
   </div>
 </section>
 
@@ -94,6 +132,7 @@
       <li>About <span id="ineff">4 in 10</span> of the cuts the twin recommends are ineffective by a strict test (peak oil falls by less than 0.3 &deg;C). One moment above shows one.</li>
       <li>A test step that could tell a healthy cooler from a degraded one did not work in this design, so it is not part of the product. A cooler-return temperature signal, present in some other SCADA systems and absent from Farm A, would be the way to add it.</li>
       <li>The thermal model was checked on real turbines with a fit that predicts temperatures well. The decision engine uses a different fit of the same model, because that one made better decisions in simulation. Its real-data accuracy is weaker (near the limit it barely beats repeating the last reading).</li>
+      <li>Your own situation: the live analysis refuses outside the range the twin was tested in (oil about 53 to 56.5 &deg;C, ambient 20 &deg;C or more). It uses one model fitted ahead of time on simulated data, so pasted real readings are analysed with a model that has not been fitted to that turbine.</li>
       <li>Only offline analysis. The twin never talks to a turbine controller.</li>
     </ul>
   </div>

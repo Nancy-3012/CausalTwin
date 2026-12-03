@@ -107,3 +107,25 @@ tr.corr td{background:var(--amber-soft)}
   .reveal{animation:draw 1.1s cubic-bezier(.2,.7,.2,1) both}
   @keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 }
+
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--bg2);filter:none}
+.filebtn{display:inline-block;position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.filebtn:focus-within{outline:3px solid var(--amber);outline-offset:2px}
+.trybox{margin-top:.4rem}
+.presets{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 .2rem}
+.presets button{font:inherit;font-size:.92rem;padding:.45rem .85rem;border:1.5px solid var(--rule);background:#fff;color:var(--ink);border-radius:999px;cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.tryform{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.1rem 2.2rem;margin:1.2rem 0 1.4rem}
+.field label,label.field{display:block;font-weight:700;font-size:.95rem}
+.field output{color:var(--teal-ink);font-variant-numeric:tabular-nums;margin-left:.3rem}
+.field select,label.field select{font:inherit;padding:.4rem .5rem;border:1.5px solid var(--ink);border-radius:6px;background:#fff;margin-left:.3rem;min-width:7rem}
+.field select{display:block;margin:.35rem 0 0}
+#csv{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;padding:.7rem;border:1.5px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);margin-top:.8rem}
+.try-status{min-height:1.6em;margin:.9rem 0 0;color:var(--muted);font-size:.95rem}
+.try-status.err{color:#9B2C1F;font-weight:600}
+.try-res{margin-top:1rem;border-left:4px solid var(--amber);padding:.6rem 0 .6rem 1.1rem;max-width:46rem}
+.try-res h3{margin:0 0 .4rem;font-size:1.15rem}
+.editlive{margin:-.4rem 0 1rem;font-size:.95rem}
+code{font-size:.9em;background:var(--bg2);padding:.05rem .3rem;border-radius:3px}

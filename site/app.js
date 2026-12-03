@@ -3,7 +3,7 @@
   var D = window.DEMO, NS = "http://www.w3.org/2000/svg";
   var GRID = D.derate_grid, POL = D.policy;
   var KIND = {
-    act_success: "A cut that works", act_wasted: "A cut that does not help", abstain: "Too uncertain to act", clear: "No action needed"
+    live: "Your situation", act_success: "A cut that works", act_wasted: "A cut that does not help", abstain: "Too uncertain to act", clear: "No action needed"
   };
   var st = { mi: 0, di: 0, model: "causal", verify: false, anim: null, first: true };
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,7 +23,7 @@
 
   /* ---------- moment tabs ---------- */
   function buildTabs() {
-    var box = $("moments");
+    var box = $("moments"); box.innerHTML = "";
     D.moments.forEach(function (m, i) {
       var b = h("button", { type: "button", role: "tab", "data-d": m.decision, "aria-selected": i === st.mi ? "true" : "false" });
       b.innerHTML = '<span class="dot"></span>' + KIND[m.kind];
@@ -37,7 +37,8 @@
     var m = M(), rec = m.receipt.derate;
     st.di = (m.decision === "ACT" && rec != null) ? GRID.indexOf(rec) : 0;
     $("derate").value = st.di;
-    $("badge").textContent = "Simulated data, scenario " + m.scenario.split("_")[0];
+    $("badge").textContent = m.kind === "live" ? (m.scenario === "LIVE_data" ? "Your data, no ground truth" : "Simulated situation you built") : "Simulated data, scenario " + m.scenario.split("_")[0];
+    $("verify").hidden = !m.truth; $("editlive").hidden = m.kind !== "live";
     buildMarks(); render(true); renderReceipt();
   }
 
@@ -289,6 +290,65 @@
 
   (function limitsNumber() {
     var E = D.evaluation_v1 || D.evaluation_v2, n = $("ineff"); if (n) n.textContent = Math.round(E.methods.m3.ineffective_rate.value * 10) + " in 10";
+  })();
+
+  /* ---------- live analysis (POST /api/analyze runs the real engine) ---------- */
+  var PRESETS = [
+    { name: "Hot day, power rising, cooler slightly worn", p: { ambient_c: 31, power_pct: 89, cooler_pct: 86, hour: 12, seed: 118, outlook: "rising" } },
+    { name: "Hot afternoon, healthy cooler", p: { ambient_c: 33, power_pct: 71, cooler_pct: 96, hour: 12, seed: 105, outlook: "steady" } },
+    { name: "Worn cooler, hard to read", p: { ambient_c: 27, power_pct: 75, cooler_pct: 79, hour: 11, seed: 101, outlook: "steady" } },
+    { name: "A cut that turns out unneeded", p: { ambient_c: 31, power_pct: 80, cooler_pct: 89, hour: 15, seed: 104, outlook: "steady" } }
+  ];
+  var FIELDS = { ambient_c: ["f-amb", "o-amb", " °C"], power_pct: ["f-pow", "o-pow", "%"], cooler_pct: ["f-cool", "o-cool", "%"], seed: ["f-seed", "o-seed", ""] };
+  function syncOut() { for (var k in FIELDS) $(FIELDS[k][1]).textContent = $(FIELDS[k][0]).value + FIELDS[k][2]; }
+  function setForm(p) { for (var k in FIELDS) $(FIELDS[k][0]).value = p[k]; $("f-out").value = p.outlook; $("f-hour").value = p.hour; syncOut(); }
+  function readForm() { var p = { mode: "situation", outlook: $("f-out").value, hour: +$("f-hour").value }; for (var k in FIELDS) p[k] = +$(FIELDS[k][0]).value; return p; }
+  function status(msg, err) { var n = $("try-status"); n.textContent = msg; n.className = "try-status" + (err ? " err" : ""); }
+  function busy(on) { ["go-build", "go-random", "go-data"].forEach(function (id) { $(id).disabled = on; }); }
+  function showResult(j) {
+    var line = "Analysed in " + j.seconds.toFixed(1) + " s. Oil now " + Math.round(j.oil_now) + " °C, ambient " + Math.round(j.ambient_now) + " °C, power " + Math.round(j.power_now_share * 100) + "% of rated.";
+    if (!j.moment) {
+      status(line); var box = $("try-result"); box.innerHTML = ""; var d = h("div", { class: "try-res" }); d.appendChild(h("h3")).textContent = "No recommendation";
+      d.appendChild(h("p")).textContent = j.headline || j.why; box.appendChild(d); return;
+    }
+    status(line + " The answer is open in the demo above.");
+    D.moments = D.moments.filter(function (m) { return m.kind !== "live"; }); D.moments.push(j.moment);
+    buildTabs(); selectMoment(D.moments.length - 1);
+    $("console").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  }
+  function analyse(payload) {
+    status("Analysing..."); $("try-result").innerHTML = ""; busy(true);
+    fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) { if (!x.ok || !x.j.ok) status((x.j && x.j.error) || "The analysis failed.", true); else showResult(x.j); })
+      .catch(function () { status("Live analysis is not reachable here. The examples above still work. To run it yourself: python scripts/serve.py", true); })
+      .then(function () { busy(false); });
+  }
+  (function initTry() {
+    var hrs = ""; for (var i = 0; i < 24; i++) hrs += '<option value="' + i + '">' + (i < 10 ? "0" : "") + i + ":00</option>";
+    $("f-hour").innerHTML = hrs; $("d-hour").innerHTML = hrs; $("d-hour").value = 12;
+    PRESETS.forEach(function (pr) { var b = h("button", { type: "button" }); b.textContent = pr.name; b.addEventListener("click", function () { setForm(pr.p); var p = readForm(); analyse(p); }); $("presets").appendChild(b); });
+    setForm(PRESETS[0].p);
+    ["f-amb", "f-pow", "f-cool", "f-seed"].forEach(function (id) { $(id).addEventListener("input", syncOut); });
+    $("go-build").addEventListener("click", function () { analyse(readForm()); });
+    $("go-random").addEventListener("click", function () { $("f-seed").value = Math.floor(Math.random() * 1000); syncOut(); analyse(readForm()); });
+    Array.prototype.forEach.call($("tryseg").children, function (b) {
+      b.addEventListener("click", function () {
+        var t = b.getAttribute("data-t"); Array.prototype.forEach.call($("tryseg").children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        $("try-build").hidden = t !== "build"; $("try-data").hidden = t !== "data";
+      });
+    });
+    function trim(t) { var L = t.replace(/\r/g, "").trim().split("\n"); return L.length > 700 ? [L[0]].concat(L.slice(-650)).join("\n") : L.join("\n"); }
+    $("load-sample").addEventListener("click", function () {
+      fetch("data/sample_input.csv").then(function (r) { return r.text(); }).then(function (t) { $("csv").value = t; status("Sample loaded: 433 rows of simulated readings. Press Analyse my data."); })
+        .catch(function () { status("Could not load the sample file.", true); });
+    });
+    $("csv-file").addEventListener("change", function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      if (f.size > 5e6) { status("That file is too large. Use the last 3 days only.", true); return; }
+      var fr = new FileReader(); fr.onload = function () { $("csv").value = trim(String(fr.result)); status("File loaded: " + f.name + ". Press Analyse my data."); }; fr.readAsText(f);
+    });
+    $("go-data").addEventListener("click", function () { analyse({ mode: "data", csv: trim($("csv").value), hour: +$("d-hour").value }); });
   })();
   buildTabs(); buildEvalTabs(); renderReal();
   // start on the success case; glide the slider from 0 to the twin's choice

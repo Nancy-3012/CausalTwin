@@ -14,6 +14,9 @@ This project is a causal digital twin: a physics-based thermal model whose coole
 
 The pitch in one line: it understands the consequences of its recommendation, quantifies its uncertainty, and knows when it should not act.
 
+## Try it live
+The demo page has a "Try a situation of your own" section. It calls the real decision engine (`POST /api/analyze`, `src/cgt/service.py`) on the spot, in two ways: sliders that build a simulated day (ambient temperature, power, cooler health, 6 h outlook), then "Check against the simulator" reveals what would really have happened; or paste 3 days of your own readings (`oil,power,ambient`, power as the share of rated). The twin refuses outside the range it was tested in (oil about 53 to 56.5 C, ambient 20 C or more). Run it locally with `python scripts/serve.py` and open http://localhost:8000. Design, API and limits: `ARCHITECTURE.md`, section "Live analysis service".
+
 ## Results (all SIMULATED unless marked REAL)
 The simulator is calibrated on real data but is not a real turbine. No real data contains a derate, so the effect of a power cut can only be checked in the simulator, where the true effect is known (oracle).
 
@@ -55,16 +58,17 @@ REAL data check (`results/r1_real_heldout.md`): on five held-out real turbines t
 | Simulator with hidden ground truth, oracle | `src/cgt/sim/gearbox.py`, `src/cgt/oracle.py` |
 | Real data loader | `src/cgt/data/farma.py` |
 | Evaluations | `scripts/evaluate.py`, `scripts/calibrate_eval.py`, `scripts/calibrate_report.py` |
-| Demo page (static) | `site/index.html` |
+| Demo page and live analysis | `site/index.html`, `site/app.js`, `site/api/analyze.py`, `src/cgt/service.py` |
 | Design and decisions | `ARCHITECTURE.md` |
 | Every number | `results/` (pre-registrations, per-run files, metrics JSON, findings) |
 
 ## Reproduce
     pip install -r requirements-lock.txt && pip install -e . pytest
-    pytest                                                      # 33 tests, about 20 seconds
+    pytest                                                      # 60 tests, about 20 seconds
     python scripts/evaluate.py run 1000 1039 && python scripts/evaluate.py report   # headline evaluation
-    python scripts/export_demo.py                               # rebuilds site/data from the engine
-    # open site/index.html in a browser (no server needed)
+    python scripts/export_demo.py                               # rebuilds the four precomputed examples from the engine
+    python scripts/serve.py                                     # site plus live analysis at http://localhost:8000
+    python scripts/build_service_artifacts.py && python scripts/sync_api.py   # only if the engine changes: refit and copy for Vercel
 
 Real-data steps need the dataset (not in this repo): set `CGT_FARMA_DIR` to the `Wind Farm A` folder, then run `scripts/calibrate_from_farma.py`, `scripts/calibrate_dynamics_farma.py`, `scripts/real_r1.py`.
 

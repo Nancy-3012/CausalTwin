@@ -60,3 +60,36 @@ the one-step model's real-data fit is weaker (turbine 21: 3.4 C error at 6 h aga
 TEST is not a shipped feature (handoff C5). A stepped derate cannot separate a healthy from a degraded cooler in this thermal structure, and watching natural operation did not narrow the capacity interval.
 The concrete path forward: a cooler-return temperature signal (gear oil inlet temperature) makes the hidden cooler state observable. Kelmarsh-type SCADA has it; Farm A does not (exploratory look at Kelmarsh turbine 1,
 2019: inlet temperature falls from about 55 C at low power to about 37 C at full power while the oil temperature stays at about 51 to 52 C, so it tracks cooler duty). Using it would need a second data source and a changed simulator, and a real degraded-cooler event to validate against.
+
+## Live analysis service (handoff C8, 3 Dec 2026)
+Purpose: a person can enter a new situation and the real engine analyses it on the spot (the static demo only replays four precomputed moments).
+
+Components and data flow
+1. Browser (`site/app.js`, section "Try a situation of your own") posts JSON to `POST /api/analyze`.
+2. Adapter: `site/api/analyze.py` (Vercel function, `BaseHTTPRequestHandler`) or `scripts/serve.py` (local, one command). Both call `cgt.service.handle_request(bytes) -> (status, json)`, which never raises and never returns a stack trace.
+3. `cgt.service.analyze` validates the request, builds the 3-day input (modes below), runs `assess()` exactly as the evaluations do, and returns the same moment object the page already renders (receipt, forecast bands for all 13 cuts, correlation-model choice, and for simulated situations the oracle truth).
+4. The page adds it as a fifth tab ("Your situation") and reuses the existing chart, slider, verdict and receipt code.
+
+API contract
+- Request, mode `situation`: `ambient_c` 10..40, `power_pct` 20..100, `cooler_pct` 50..100, `outlook` steady|rising|falling, `hour` 0..23, `seed` 0..9999. Builds 3 days of SIMULATED history plus the next 6 h with the calibrated simulator equations; the engine sees only the history. The 6 h that follow are used afterwards by the oracle for "Check against the simulator".
+- Request, mode `data`: `csv` (header `oil,power,ambient`, 10 minute rows, power as share of rated 0..1, at least 433 rows, last 433 used), `hour` of the last row. No ground truth, so no simulator check.
+- Response 200: `{ok, mode, decision, moment|null, oil_now, ambient_now, power_now_share, in_envelope, seconds, source, support, situation}`. Errors: 400 with a short message, 413 for bodies over 450 KB, 500 with a generic message.
+
+Safety envelope (added for the service, declared before use)
+- The headline evaluations only used moments with oil 53 to 56.5 C and ambient at least 20 C. In a development sweep of 240 random situations, 18 of 21 ACT decisions outside that range were ineffective, including a 27.5 percent cut on a cool night with a healthy cooler. So the service refuses (ABSTAIN, no forecast) when oil is outside 52 to 58 C or ambient is below 19 C. The engine's own data-support check still applies inside that range.
+- Both checks are shown to the person; the refusal text states the tested range.
+
+Model used by the service: fitted ahead of time on one simulated training run (`scripts/build_service_artifacts.py`: S7, seed 7001, 240 days, one-step fit, 4 bootstrap members). Artifacts in `src/cgt/service_data/`: `model.json`, `hist.npz` (training history for analog futures and the support check), `static_grid.npz` (the correlation model tabulated on a grid so scikit-learn is not needed at request time). Nothing is fitted at request time.
+
+Deployment
+- Vercel project root directory is `site`. The engine is copied into `site/cgt_engine` by `python scripts/sync_api.py` because the project root cannot see `src/`; `tests/test_service.py` fails if the copy is stale. The copy sits outside `api/` because every `.py` file in `api/` becomes its own function.
+- Dependencies: `site/requirements.txt` (numpy, pandas, scipy; scipy is needed because capacity estimation uses a bounded least-squares). Measured unzipped size of these packages about 250 MB against Vercel's documented 500 MB limit for Python functions. Measured latency 0.2 to 0.4 s per analysis locally.
+- Fallback: if the function is unreachable the page says so and the four precomputed examples still work. Local use: `python scripts/serve.py`.
+
+Security boundaries (build skill 2.6)
+- Public endpoint, no authentication, no database, no secrets, nothing written to disk, request bodies not stored by the application. Input is data, never instructions: every field is parsed and range-checked, free text is rejected, CSV cells must be numeric. Tested malformed inputs return a clean 400 (tests/test_service.py).
+- Abuse limits: 450 KB body cap, at most 433 rows analysed, single request about 0.3 s of CPU. No rate limiting beyond what the host provides.
+
+Known weaknesses
+- Situations are generated by the same simulator family the engine was tested on, so the "build a situation" path shows the method working when the model form is right, not that real gearboxes follow it.
+- Own-data mode applies a model fitted on simulated Farm A-like dynamics to arbitrary turbines; the support and envelope checks are the only guard. Power must be given as a share of rated.
