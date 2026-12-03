@@ -15,7 +15,7 @@
 <header class="top">
   <div class="top-in">
     <span class="mark">Gearbox Causal Twin</span>
-    <nav aria-label="Sections"><a href="#console">Demo</a><a href="#try">Try it</a><a href="#receipt">Evidence</a><a href="#scoreboard">Scoreboard</a><a href="#real">Real turbines</a><a href="#limits">Limits</a></nav>
+    <nav aria-label="Sections"><a href="#console">Demo</a><a href="#try">Try it</a><a href="#graph">Causal graph</a><a href="#receipt">Evidence</a><a href="#scoreboard">Scoreboard</a><a href="#real">Real turbines</a><a href="#limits">Limits</a></nav>
   </div>
 </header>
 
@@ -97,7 +97,24 @@
   </div>
 </section>
 
-<section id="receipt" class="band" aria-labelledby="h-receipt">
+<section id="graph" class="band" aria-labelledby="h-graph">
+  <div class="band-in">
+    <h2 id="h-graph">What causes what, and when</h2>
+    <p class="sub">The twin does not assume one fixed picture. It searches 120-day windows of readings for lagged cause and effect, and counts how often each link shows up. The picture changes with the weather, because a healthy cooler hides the effect of power until it runs out of capacity.</p>
+    <div class="gcontrols">
+      <div><span class="lbl">Cooler</span><div class="seg small" role="group" aria-label="Which simulated cooler" id="gseg-sc"></div></div>
+      <div><span class="lbl">Operating regime</span><div class="seg small" role="group" aria-label="Which operating regime" id="gseg-rg"></div></div>
+      <span class="badge sim">Simulated data</span>
+    </div>
+    <div class="gwrap">
+      <div><div class="gscroll"><svg id="graph-svg" viewBox="0 0 760 400" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Causal graph for the selected cooler and regime</title><desc id="graph-desc">Nodes and links as listed in the table beside the picture.</desc></svg></div>
+        <div class="gkey" id="gkey"></div></div>
+      <div class="gside" id="gside"></div>
+    </div>
+  </div>
+</section>
+
+<section id="receipt" class="band alt" aria-labelledby="h-receipt">
   <div class="band-in">
     <h2 id="h-receipt">Every decision comes with its evidence</h2>
     <p class="sub">For the moment selected above: what the twin saw, what it tried, and why it accepted or rejected each option.</p>
@@ -105,7 +122,7 @@
   </div>
 </section>
 
-<section id="scoreboard" class="band alt" aria-labelledby="h-score">
+<section id="scoreboard" class="band" aria-labelledby="h-score">
   <div class="band-in">
     <h2 id="h-score">What happened across 200 simulated runs</h2>
     <p class="sub" id="score-sub"></p>
@@ -114,7 +131,7 @@
   </div>
 </section>
 
-<section id="real" class="band" aria-labelledby="h-real">
+<section id="real" class="band alt" aria-labelledby="h-real">
   <div class="band-in">
     <h2 id="h-real">Does the thermal model hold up on real turbines?</h2>
     <p class="sub">A rollout-fitted version of the model was trained on four turbines of EDP's Wind Farm A and tested on the fifth, using the real power and ambient temperature. Forecast error 6 hours ahead, in degrees C. <span class="badge real">Real SCADA data</span></p>
@@ -123,7 +140,7 @@
   </div>
 </section>
 
-<section id="limits" class="band alt" aria-labelledby="h-limits">
+<section id="limits" class="band" aria-labelledby="h-limits">
   <div class="band-in">
     <h2 id="h-limits">What this does not show</h2>
     <ul class="limits">
@@ -147,6 +164,7 @@
 </footer>
 
 <script src="data/demo_data.js"></script>
+<script src="data/graph_data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

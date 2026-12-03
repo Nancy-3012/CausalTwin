@@ -350,6 +350,81 @@
     });
     $("go-data").addEventListener("click", function () { analyse({ mode: "data", csv: trim($("csv").value), hour: +$("d-hour").value }); });
   })();
+
+  /* ---------- causal graph panel (precomputed by scripts/graph_stability.py; SIMULATED) ---------- */
+  (function causalGraph() {
+    var G = window.GRAPH, svg = $("graph-svg"); if (!G || !svg) return;
+    var NAMES = { wind: "Wind", ambient: "Ambient", power: "Power", oil: "Oil temp", bearing: "Bearing temp", gen_rpm: "Generator speed", derate: "Power cut", cooler: "Cooler capacity" };
+    var POS = { derate: [80, 40], wind: [80, 140], ambient: [80, 262], power: [330, 92], cooler: [330, 352], oil: [570, 250], gen_rpm: [680, 50], bearing: [680, 352] };
+    var SUB = { derate: "set by the operator", cooler: "never observed", oil: "what must stay cool", wind: "weather", ambient: "weather" };
+    var SCN = { S7_competing_causes: "Worn cooler", S5_hot_summer: "Healthy cooler" }, RGN = { ALL: "All weather", MILD: "Mild (under 26 °C)", HOT_WINDY: "Hot and windy" };
+    var sel = { sc: Object.keys(G.scenarios)[0], rg: "ALL" }, W = 116, H = 46;
+    var TRUE = {}; G.true_observed_links.forEach(function (l) { TRUE[l.join("|")] = 1; });
+    var lagTxt = function (l) { return l ? "+" + (l * 10) + " min" : "same time"; };
+    function seg(boxId, items, key) {
+      var box = $(boxId); box.innerHTML = "";
+      items.forEach(function (it) {
+        var b = h("button", { type: "button", "aria-pressed": String(sel[key] === it[0]) }); b.textContent = it[1];
+        b.addEventListener("click", function () { sel[key] = it[0]; draw(); }); box.appendChild(b);
+      });
+    }
+    function edgePath(a, b, bend) {
+      var x1 = POS[a][0], y1 = POS[a][1], x2 = POS[b][0], y2 = POS[b][1], dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ux = dx / len, uy = dy / len, sx = x1 + ux * (W / 2 + 2) * (Math.abs(ux) > Math.abs(uy) * 0.6 ? 1 : 0.35), sy = y1 + uy * (H / 2 + 2) * (Math.abs(uy) >= Math.abs(ux) * 0.6 ? 1 : 0.4);
+      var ex = x2 - ux * (W / 2 + 6) * (Math.abs(ux) > Math.abs(uy) * 0.6 ? 1 : 0.35), ey = y2 - uy * (H / 2 + 6) * (Math.abs(uy) >= Math.abs(ux) * 0.6 ? 1 : 0.4);
+      var mx = (sx + ex) / 2 - uy * bend, my = (sy + ey) / 2 + ux * bend;
+      return { d: "M" + sx + "," + sy + " Q" + mx + "," + my + " " + ex + "," + ey, lx: 0.25 * sx + 0.5 * mx + 0.25 * ex, ly: 0.25 * sy + 0.5 * my + 0.25 * ey };
+    }
+    function draw() {
+      seg("gseg-sc", Object.keys(G.scenarios).map(function (k) { return [k, SCN[k] || k]; }), "sc");
+      seg("gseg-rg", ["ALL", "MILD", "HOT_WINDY"].map(function (k) { return [k, RGN[k]]; }), "rg");
+      var R = G.scenarios[sel.sc].regimes[sel.rg]; svg.innerHTML = "";
+      svg.appendChild(el("title", { id: "graph-title" }, null, "Causal graph: " + SCN[sel.sc] + ", " + RGN[sel.rg]));
+      svg.appendChild(el("desc", { id: "graph-desc" }, null, "Links are listed in the table beside the picture."));
+      var defs = el("defs", {}, svg);
+      [["t", "#145F5A"], ["a", "#C77D0A"], ["g", "#8794A0"]].forEach(function (m) { var mk = el("marker", { id: "ah-" + m[0], viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 11, markerHeight: 11, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs); el("path", { d: "M0,0 L10,5 L0,10 z", fill: m[1] }, mk); });
+      var pairCount = {};
+      function addEdge(a, b, o) {
+        var k = a + b, n = pairCount[k] = (pairCount[k] || 0) + 1, bend = (n - 1) * 26 * (n % 2 ? 1 : -1) + (o.bend || 0);
+        var P = edgePath(a, b, bend), path = el("path", { d: P.d, class: "gedge", stroke: o.color, "stroke-width": o.w, "stroke-dasharray": o.dash || "none", "marker-end": "url(#ah-" + o.mk + ")", opacity: o.op || 1 }, svg);
+        if (o.label) el("text", { x: P.lx, y: P.ly, class: "glabel" }, svg, o.label);
+      }
+      // by-design links (known mechanics, not discovered)
+      addEdge("derate", "power", { color: "#145F5A", w: 2.5, mk: "t", label: "by design" });
+      addEdge("cooler", "oil", { color: "#8794A0", w: 2, dash: "2 4", mk: "g", label: "hidden cause" });
+      // discovered links
+      var drawn = 0;
+      R.edges.forEach(function (e) {
+        if (e.freq < 0.5) return; drawn++;
+        var isTrue = e.true, col = isTrue ? "#145F5A" : "#C77D0A", w = 1.5 + 3.5 * Math.min(Math.abs(e.median_partial_corr), 1);
+        addEdge(e.source, e.target, { color: col, w: w, mk: isTrue ? "t" : "a", dash: e.stable ? "none" : "6 4", op: e.stable ? 1 : 0.7, label: Math.round(e.freq * 100) + "%" + (e.lag ? " (+" + e.lag * 10 + "m)" : "") });
+      });
+      R.true_missed.forEach(function (l) { addEdge(l[0], l[1], { color: "#8794A0", w: 1.5, dash: "1 5", mk: "g", label: "missed", bend: 14 }); });
+      Object.keys(POS).forEach(function (n) {
+        var cls = "gnode" + (n === "cooler" ? " hidden" : "") + (n === "derate" ? " lever" : "") + (n === "oil" ? " target" : ""), g = el("g", { class: cls, transform: "translate(" + (POS[n][0] - W / 2) + "," + (POS[n][1] - H / 2) + ")" }, svg);
+        el("rect", { width: W, height: H, rx: 8 }, g); el("text", { x: W / 2, y: SUB[n] ? 20 : 28 }, g, NAMES[n]); if (SUB[n]) el("text", { x: W / 2, y: 36, class: "sub" }, g, SUB[n]);
+      });
+      // key
+      $("gkey").innerHTML = '<span><i style="border-color:#145F5A"></i>matches the simulator’s true graph</span><span><i style="border-color:#C77D0A"></i>extra link, not in the true graph</span><span><i style="border-color:#8794A0;border-top-style:dotted"></i>true link the search missed or hidden cause</span><span>solid: seen in at least ' + Math.round(G.stable_threshold * 100) + '% of windows; dashed: 50 to ' + Math.round(G.stable_threshold * 100) + '%; thicker means a stronger link</span>';
+      // side panel
+      var po = R.edges.filter(function (e) { return e.source === "power" && e.target === "oil" && e.lag === 1; })[0], n = R.windows_used, side = $("gside"), nTrue = G.true_observed_links.length;
+      var html = '<h3>' + SCN[sel.sc] + ', ' + RGN[sel.rg].toLowerCase() + '</h3>';
+      html += '<p class="big">' + R.true_found.length + ' of ' + nTrue + ' true links found reliably, ' + R.extra_stable.length + ' extra.</p>';
+      html += '<p>Power into oil, the link a power cut relies on: ' + (po ? '<b>seen in ' + Math.round(po.freq * n) + ' of ' + n + ' windows</b>' + (po.stable ? ' (reliable)' : ' (not reliable)') : '<b>never seen</b>') + '.</p>';
+      html += '<p>' + (sel.rg === "ALL" ? "" : "This regime covers about " + Math.round(R.regime_share_mean * 100) + "% of the readings" + (R.windows_skipped ? "; " + R.windows_skipped + " of " + (n + R.windows_skipped) + " windows had too few of them and were skipped" : "") + ". ") + 'Bearing temperature and generator speed move with the oil, but they are effects: changing them changes nothing. The only lever is the power cut.</p>';
+      html += '<table class="gtable"><caption class="sr">Links seen in at least 15% of windows</caption><thead><tr><th>Link</th><th>When</th><th class="n">Seen</th><th class="n">Strength</th><th>Truth</th></tr></thead><tbody>';
+      R.edges.forEach(function (e) { html += "<tr><td>" + NAMES[e.source] + " → " + NAMES[e.target] + "</td><td>" + lagTxt(e.lag) + '</td><td class="n">' + Math.round(e.freq * 100) + '%</td><td class="n">' + e.median_partial_corr.toFixed(2) + "</td><td>" + (e.true ? "true" : "extra") + "</td></tr>"; });
+      R.true_missed.forEach(function (l) { html += "<tr><td>" + NAMES[l[0]] + " → " + NAMES[l[1]] + "</td><td>" + lagTxt(l[2]) + '</td><td class="n">–</td><td class="n">–</td><td>missed</td></tr>'; });
+      html += "</tbody></table>";
+      side.innerHTML = html;
+    }
+    draw();
+    var H_ = G.hypotheses, hy = $("gside").parentNode.parentNode, note = h("div", { class: "ghyp" });
+    function met(b) { return b ? "met" : "not met"; }
+    note.innerHTML = "<p><b>Declared before the run</b> (hash " + G.preregistration_sha256.slice(0, 10) + "): " + "worn cooler in hot, windy weather shows power into oil reliably (<b>" + met(H_.H1_S7_hot_windy_power_to_oil_stable_positive) + "</b>); worn cooler over all weather does not (<b>" + met(H_.H2_S7_all_power_to_oil_not_stable) + "</b>); healthy cooler in hot, windy weather does not (<b>" + met(H_.H3_S5_hot_windy_power_to_oil_not_stable) + "</b>).</p>" +
+      "<p>The search uses physical rules (nothing causes the weather; bearing and generator speed are effects) and linear tests, which add some extra links because power depends non-linearly on wind. It also misses ambient temperature into oil in every regime, a link the engine does use. So the engine does not take its structure from this graph: it uses a fixed one (power and ambient into oil through a capacity-limited cooler), and this panel shows where the data do and do not back it. One simulated run per cooler; no real-turbine graph has been computed.</p>";
+    hy.appendChild(note);
+  })();
   buildTabs(); buildEvalTabs(); renderReal();
   // start on the success case; glide the slider from 0 to the twin's choice
   (function boot() {

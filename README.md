@@ -17,6 +17,9 @@ The pitch in one line: it understands the consequences of its recommendation, qu
 ## Try it live
 The demo page has a "Try a situation of your own" section. It calls the real decision engine (`POST /api/analyze`, `src/cgt/service.py`) on the spot, in two ways: sliders that build a simulated day (ambient temperature, power, cooler health, 6 h outlook), then "Check against the simulator" reveals what would really have happened; or paste 3 days of your own readings (`oil,power,ambient`, power as the share of rated). The twin refuses outside the range it was tested in (oil about 53 to 56.5 C, ambient 20 C or more). Run it locally with `python scripts/serve.py` and open http://localhost:8000. Design, API and limits: `ARCHITECTURE.md`, section "Live analysis service".
 
+## Dynamic causal graph
+The demo page section "What causes what, and when" shows lagged cause-and-effect graphs found by PCMCI+ in three operating regimes (all weather, mild, hot and windy), for a worn and a healthy cooler, with how often each link appears across 20 rolling 120-day windows, scored against the simulator's true graph. Method, regimes, the stability rule and three expectations were declared before the run (`results/PREREGISTRATION_graph.md`; the results file records its hash and a test fails if it changes). All three expectations were met: power into oil is reliable only with a worn cooler in hot, windy weather. Regenerate: `python scripts/graph_stability.py` (about 9 minutes) then `python scripts/export_graph.py`. Results: `results/graph_stability.json`.
+
 ## Results (all SIMULATED unless marked REAL)
 The simulator is calibrated on real data but is not a real turbine. No real data contains a derate, so the effect of a power cut can only be checked in the simulator, where the true effect is known (oracle).
 
@@ -43,7 +46,7 @@ REAL data check (`results/r1_real_heldout.md`): on five held-out real turbines t
 
 ## Limits
 - The simulator shares its model form with the engine. Results show the method works when the structure is right, not that real gearboxes follow it.
-- Causal-graph discovery (PCMCI+ with Tigramite) is a prototype (`src/cgt/discovery.py`, `results/discovery_findings.md`). It is not part of the decision engine or the demo yet, so the dynamic causal graph is not shown.
+- The causal graph (PCMCI+ with Tigramite, `src/cgt/discovery.py`) is an explanation layer, not an input to the decision engine, which uses a fixed grey-box structure. It was run on simulated data only (one run per cooler, 20 windows of 120 days), uses linear tests that add extra links, and misses ambient into oil in every regime. In the hot, windy regime with a worn cooler only 11 of 20 windows had enough readings. No real-turbine graph has been computed. Tigramite is GPL-3.0 and is used only by offline scripts, not by the website or the API; the licence consequence for this repository is still to be confirmed.
 - The oil limit (57 C) is an assumption (`src/cgt/config.py`), not a manufacturer value.
 - Farm A has no derated operation, so effects of a derate are never validated on real data.
 - Idle simulated oil runs about 3 C warmer than real; this does not affect the high-load regime where alarms occur.
@@ -57,6 +60,7 @@ REAL data check (`results/r1_real_heldout.md`): on five held-out real turbines t
 | Calibration (backtest offset) | `src/cgt/calibration.py` |
 | Simulator with hidden ground truth, oracle | `src/cgt/sim/gearbox.py`, `src/cgt/oracle.py` |
 | Real data loader | `src/cgt/data/farma.py` |
+| Causal graph | `scripts/graph_stability.py`, `scripts/export_graph.py`, `src/cgt/discovery.py` |
 | Evaluations | `scripts/evaluate.py`, `scripts/calibrate_eval.py`, `scripts/calibrate_report.py` |
 | Demo page and live analysis | `site/index.html`, `site/app.js`, `site/api/analyze.py`, `src/cgt/service.py` |
 | Design and decisions | `ARCHITECTURE.md` |
@@ -64,7 +68,7 @@ REAL data check (`results/r1_real_heldout.md`): on five held-out real turbines t
 
 ## Reproduce
     pip install -r requirements-lock.txt && pip install -e . pytest
-    pytest                                                      # 60 tests, about 20 seconds
+    pytest                                                      # 65 tests, about 20 seconds
     python scripts/evaluate.py run 1000 1039 && python scripts/evaluate.py report   # headline evaluation
     python scripts/export_demo.py                               # rebuilds the four precomputed examples from the engine
     python scripts/serve.py                                     # site plus live analysis at http://localhost:8000

@@ -129,3 +129,33 @@ tr.corr td{background:var(--amber-soft)}
 .try-res h3{margin:0 0 .4rem;font-size:1.15rem}
 .editlive{margin:-.4rem 0 1rem;font-size:.95rem}
 code{font-size:.9em;background:var(--bg2);padding:.05rem .3rem;border-radius:3px}
+
+/* causal graph panel */
+.gcontrols{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:center;margin:1rem 0 .8rem}
+.gcontrols .lbl{font-size:.9rem;color:var(--muted);margin-right:.4rem}
+.gwrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:2rem;align-items:start}
+@media (max-width:900px){.gwrap{grid-template-columns:1fr}}
+#graph-svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--rule);border-radius:8px}
+#graph-svg text{font-family:var(--font)}
+.gnode rect{fill:#fff;stroke:var(--ink);stroke-width:1.5}
+.gnode.hidden rect{stroke-dasharray:5 4;fill:var(--bg2)}
+.gnode.lever rect{fill:var(--teal-soft);stroke:var(--teal-ink)}
+.gnode.target rect{fill:var(--ink)}
+.gnode.target text{fill:#fff}
+.gnode text{font-size:14px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.gnode .sub{font-size:11px;font-weight:400;fill:var(--muted)}
+.gnode.target .sub{fill:#cfd8dc}
+.gedge{fill:none}
+.glabel{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;text-anchor:middle}
+.gkey{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.88rem;color:var(--muted);margin:.6rem 0 0}
+.gkey i{display:inline-block;width:1.6rem;height:0;border-top:3px solid;vertical-align:middle;margin-right:.35rem}
+.gside h3{font-size:1.05rem;margin:.2rem 0 .5rem}
+.gside p{margin:.4rem 0;color:var(--muted);font-size:.95rem}
+.gside .big{color:var(--ink);font-weight:700;font-size:1.05rem}
+.gtable{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:.8rem}
+.gtable th,.gtable td{padding:.3rem .4rem;border-bottom:1px solid var(--rule);text-align:left}
+.gtable td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ghyp{margin-top:1rem;font-size:.9rem}
+.ghyp li{margin:.25rem 0}
+.gscroll{overflow-x:auto}
+@media (max-width:700px){#graph-svg{min-width:640px}}
