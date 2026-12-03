@@ -140,7 +140,7 @@
     }
     if (initial && !reduce) {
       cur = to; frame(to); var rect = $("chart").querySelector("clipPath rect"), t1 = performance.now();
-      (function reveal(now) { var k = Math.max(0, Math.min(1, (now - t1) / 1100)), e = 1 - Math.pow(1 - k, 3); var r = $("chart").querySelector("clipPath rect"); if (r) r.setAttribute("width", (W * e).toFixed(1)); if (k < 1) requestAnimationFrame(reveal); else { frame(to); if (st.first) { st.first = false; } } })(t1);
+      (function reveal(now) { var k = Math.max(0, Math.min(1, (now - t1) / 1100)), e = 1 - Math.pow(1 - k, 3); var r = $("chart").querySelector("clipPath rect"); if (r) r.setAttribute("width", (W * e).toFixed(1)); if (k < 1) requestAnimationFrame(reveal); else { frame(to); var r2 = $("chart").querySelector("clipPath rect"); if (r2) r2.setAttribute("width", W); if (st.first) { st.first = false; } } })(t1);
     } else { st.anim = requestAnimationFrame(tick); }
     $("chart-desc").textContent = "Observed oil temperature for the last 24 hours, then the forecast for the next 6 hours with a power cut of " + pct(d) + ". The limit is " + m.limit_c + " degrees.";
     renderControl(); renderVerdict();
