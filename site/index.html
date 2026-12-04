@@ -141,7 +141,7 @@
     <h2 id="h-real">Does the thermal model hold up on real turbines?</h2>
     <p class="sub">Trained on four real turbines, tested on a fifth. Forecast error 6 hours ahead, in °C. <span class="badge real">Real SCADA data</span></p>
     <div id="real-body"></div>
-    <p class="note">Checks the temperature forecast only. No real derating in these data.</p>
+    <p class="note callout">Checks the temperature forecast only. These data hold no real derating, and a search of public Kelmarsh logs found none either (see More detail under Limits).</p>
   </div>
 </section>
 
@@ -150,8 +150,9 @@
     <h2 id="h-limits">What this does not show</h2>
     <ul class="limits">
       <li>Nothing here proves a power cut cools a real turbine. The real datasets contain no derating, and effects are measured in a simulator the twin was calibrated on.</li>
+      <li>We did not test a plain rule such as "cut when oil passes a set value". That is the obvious next baseline.</li>
       <li>The 57 &deg;C limit, the 10% risk target and the 30% cut cap are assumptions. The real alarm limit is not in the data.</li>
-      <li>About <span id="ineff">4 in 10</span> of the cuts the twin recommends are ineffective: peak oil falls by less than 0.3 &deg;C. Even so, the cut works in <span id="effprev">about half</span> of the moments where one could help.</li>
+      <li>About <span id="ineff">4 in 10</span> of the cuts the twin recommends are ineffective: peak oil falls by less than 0.3 &deg;C. Even so, where a cut could prevent an alarm, the twin acts and prevents it in <span id="effprev">about half</span> of those moments.</li>
       <li>Offline analysis only. The twin never talks to a turbine controller.</li>
     </ul>
     <details class="more"><summary>More detail</summary>
@@ -159,7 +160,6 @@
       <li>A test step that could tell a healthy cooler from a degraded one did not work in this design, so it is not part of the product. A cooler-return temperature signal, absent from Farm A, would be the way to add it.</li>
       <li>The twin uses a different fit of the thermal model than the one checked on real turbines, because it made better decisions in simulation. Its real-data accuracy is weaker: checked on one turbine only (turbine 21), near the limit its 6 hour error was 4.3 &deg;C against 4.5 &deg;C for repeating the last reading (results/evaluation_v2.md).</li>
       <li>Your own data: the live analysis refuses outside the tested range (oil about 53 to 56.5 &deg;C, ambient 20 &deg;C or more) and uses one model fitted on simulated data, not on your turbine.</li>
-      <li>We did not test a plain rule such as "cut when oil passes a set value". That is the obvious next baseline.</li>
       <li>We searched public Kelmarsh logs (6 turbines, 2020) for thermal derate events and found none; its curtailment fields are empty.</li>
     </ul></details>
   </div>
