@@ -256,7 +256,7 @@
   function renderReal() {
     var body = $("real-body"); if (!D.r1_real) return; body.innerHTML = "";
     (function () { var tw = [], pe = []; D.r1_real.forEach(function (t) { if (t.near_limit) { tw.push(t.near_limit.rmse_360min); pe.push(t.near_limit.persistence_rmse_360min); } }); if (!tw.length) return;
-      var lo = function (v) { return Math.min.apply(null, v).toFixed(1); }, hi = function (v) { return Math.max.apply(null, v).toFixed(1); };
+      var lo = function (v) { return r1(Math.min.apply(null, v)); }, hi = function (v) { return r1(Math.max.apply(null, v)); };
       body.appendChild(h("p", { class: "takeaway" }, "Near the limit, on " + tw.length + " held-out real turbines, the 6 hour forecast is off by " + lo(tw) + " to " + hi(tw) + " °C. Repeating the current temperature is off by " + lo(pe) + " to " + hi(pe) + " °C.")); })();
     var grid = h("div", { class: "bars" });
     D.r1_real.forEach(function (t) {
