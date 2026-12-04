@@ -235,7 +235,7 @@
     var b = h("div"); b.appendChild(h("h3", {}, "Energy given up (lower is better)"));
     var wrapB = h("div", { class: "bars" });
     ["m1", "m2", "m3"].forEach(function (k) { var o = E.methods[k].energy_lost; wrapB.appendChild(h("div", { class: "lbl" }, NAMES[k])); var d = h("div"); d.appendChild(bar(300, [{ v: o.value * 100, ci: o.ci95.map(function (x) { return x * 100; }), color: k === "m3" ? "#1F8A83" : k === "m2" ? "#6FB5AF" : "#C9D2D8" }], 4, "%")); wrapB.appendChild(d); });
-    b.appendChild(wrapB); grid.appendChild(a); grid.appendChild(b); body.appendChild(grid);
+    b.appendChild(wrapB); b.appendChild(h("p", { class: "note barnote" }, "The twin gives up " + pct(E.methods.m3.energy_lost.value, 1) + " against " + pct(E.methods.m2.energy_lost.value, 1) + " for always cutting: " + Math.round((1 - E.methods.m3.energy_lost.value / E.methods.m2.energy_lost.value) * 100) + "% less.")); grid.appendChild(a); grid.appendChild(b); body.appendChild(grid);
     var T = '<div class="tablewrap" style="margin-top:2rem;max-width:64rem"><table><thead><tr><th>Method</th><th>Alarms avoided</th><th>Acts in</th><th>Cuts that are ineffective</th><th>Abstains in</th></tr></thead><tbody>';
     ["m1", "m2", "m3"].forEach(function (k) { var o = E.methods[k]; T += '<tr' + (k === "m3" ? ' class="pick"' : "") + '><td>' + NAMES[k] + '</td><td>' + pct(o.overheating_avoided.value, 1) + '</td><td>' + pct(o.action_rate.value) + ' of moments</td><td>' + pct(o.ineffective_rate.value) + '</td><td>' + pct(o.abstain_rate.value) + '</td></tr>'; });
     T += '</tbody></table></div>';
@@ -423,7 +423,7 @@
       }
       // by-design links (known mechanics, not discovered)
       addEdge("derate", "power", { color: "#145F5A", w: 2.5, mk: "t", label: "by design" });
-      addEdge("cooler", "oil", { color: "#8794A0", w: 2, dash: "2 4", mk: "g", label: "hidden cause" });
+      addEdge("cooler", "oil", { color: "#5B6B79", w: 2.6, dash: "5 4", mk: "g", label: "hidden cause" });
       // discovered links
       var drawn = 0;
       R.edges.forEach(function (e) {
@@ -431,7 +431,7 @@
         var isTrue = e.true, col = isTrue ? "#145F5A" : "#C77D0A", w = 1.5 + 3.5 * Math.min(Math.abs(e.median_partial_corr), 1);
         addEdge(e.source, e.target, { color: col, w: w, mk: isTrue ? "t" : "a", dash: e.stable ? "none" : "6 4", op: e.stable ? 1 : 0.7, label: Math.round(e.freq * 100) + "%" + (e.lag ? " (+" + e.lag * 10 + "m)" : "") });
       });
-      R.true_missed.forEach(function (l) { addEdge(l[0], l[1], { color: "#8794A0", w: 1.5, dash: "1 5", mk: "g", label: "missed", bend: 14 }); });
+      R.true_missed.forEach(function (l) { addEdge(l[0], l[1], { color: "#66767F", w: 1.8, dash: "2 5", mk: "g", label: "missed", bend: 14 }); });
       Object.keys(POS).forEach(function (n) {
         var cls = "gnode" + (n === "cooler" ? " hidden" : "") + (n === "derate" ? " lever" : "") + (n === "oil" ? " target" : ""), g = el("g", { class: cls, transform: "translate(" + (POS[n][0] - W / 2) + "," + (POS[n][1] - H / 2) + ")" }, svg);
         el("rect", { width: W, height: H, rx: 8 }, g); el("text", { x: W / 2, y: SUB[n] ? 20 : 28 }, g, NAMES[n]); if (SUB[n]) el("text", { x: W / 2, y: 36, class: "sub" }, g, SUB[n]);
@@ -451,7 +451,7 @@
       html += '<table class="gtable"><caption class="sr">Links seen in at least half of the windows</caption><thead><tr><th>Link</th><th>When</th><th class="n">Seen</th><th class="n">Strength</th><th>In simulator\u2019s graph?</th></tr></thead><tbody>';
       var shown = {};
       R.edges.filter(function (e) { return e.freq >= 0.5; }).sort(function (x, y) { return y.freq - x.freq; }).forEach(function (e) { shown[e.source + "|" + e.target + "|" + e.lag] = 1; html += "<tr><td>" + NAMES[e.source] + " → " + NAMES[e.target] + "</td><td>" + lagTxt(e.lag) + '</td><td class="n">' + Math.round(e.freq * 100) + '%</td><td class="n">' + e.median_partial_corr.toFixed(2) + "</td><td>" + (e.true ? (e.stable ? '<span class="gy">true link, found</span>' : '<span class="gm">true link, not reliable</span>') : '<span class="gx">extra, not in true graph</span>') + "</td></tr>"; });
-      R.true_missed.forEach(function (l) { if (shown[l[0] + "|" + l[1] + "|" + l[2]]) return; html += "<tr><td>" + NAMES[l[0]] + " → " + NAMES[l[1]] + "</td><td>" + lagTxt(l[2]) + '</td><td class="n">not found</td><td class="n">not found</td><td><span class="gm">true link, missed</span></td></tr>'; });
+      R.true_missed.forEach(function (l) { if (shown[l[0] + "|" + l[1] + "|" + l[2]]) return; html += "<tr><td>" + NAMES[l[0]] + " → " + NAMES[l[1]] + "</td><td>" + lagTxt(l[2]) + '</td><td class="n">not found</td><td class="n">–</td><td><span class="gm">true link, missed</span></td></tr>'; });
       html += "</tbody></table><p class=\"note\">Links seen in fewer than half the windows are not listed here; the full list is in results/graph_stability.json.</p>";
       side.innerHTML = html;
     }
