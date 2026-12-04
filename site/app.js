@@ -258,6 +258,19 @@
     (function () { var tw = [], pe = []; D.r1_real.forEach(function (t) { if (t.near_limit) { tw.push(t.near_limit.rmse_360min); pe.push(t.near_limit.persistence_rmse_360min); } }); if (!tw.length) return;
       var lo = function (v) { return r1(Math.min.apply(null, v)); }, hi = function (v) { return r1(Math.max.apply(null, v)); };
       body.appendChild(h("p", { class: "takeaway" }, "Near the limit, on " + tw.length + " held-out real turbines, the 6 hour forecast is off by " + lo(tw) + " to " + hi(tw) + " °C. Repeating the current temperature is off by " + lo(pe) + " to " + hi(pe) + " °C.")); })();
+    function barRows(g, lbl, tw, pe, n, aria) {
+      g.appendChild(h("div", { class: "lbl" }, lbl)); var d = h("div"), s = el("svg", { viewBox: "0 0 560 56", role: "img", "aria-label": aria }), X = function (v) { return 4 + v / 7 * 300; };
+      el("rect", { x: 4, y: 4, width: X(tw) - 4, height: 19, fill: "#1F8A83", rx: 2 }, s); el("text", { x: X(tw) + 7, y: 18, style: "font-size:14px;font-weight:700;fill:#0F2236" }, s, r1(tw) + " °C twin");
+      el("rect", { x: 4, y: 28, width: X(pe) - 4, height: 19, fill: "#B8C3CB", rx: 2 }, s); el("text", { x: X(pe) + 7, y: 42, style: "font-size:14px;fill:#566677" }, s, r1(pe) + " °C if we just repeat the current temperature");
+      d.appendChild(s); g.appendChild(d);
+    }
+    var sum = h("div", { class: "bars sumbars" });
+    [["all", "all hours"], ["near_limit", "oil near the limit"]].forEach(function (p) {
+      var T = [], P = []; D.r1_real.forEach(function (t) { if (t[p[0]]) { T.push(t[p[0]].rmse_360min); P.push(t[p[0]].persistence_rmse_360min); } }); if (!T.length) return;
+      var m = function (v) { return v.reduce(function (x, y) { return x + y; }, 0) / v.length; };
+      barRows(sum, "Average of " + T.length + " turbines<small>" + p[1] + "</small>", m(T), m(P), T.length, "Average forecast error across " + T.length + " turbines, " + p[1]);
+    });
+    body.appendChild(sum);
     var grid = h("div", { class: "bars" });
     D.r1_real.forEach(function (t) {
       [["all", "all hours"], ["near_limit", "oil near the limit"]].forEach(function (p) {
@@ -271,7 +284,7 @@
         d.appendChild(s); grid.appendChild(d);
       });
     });
-    body.appendChild(grid);
+    var det = h("details", { class: "more" }); det.appendChild(h("summary", {}, "Each turbine on its own")); det.appendChild(grid); body.appendChild(det);
   }
 
   /* ---------- events ---------- */
