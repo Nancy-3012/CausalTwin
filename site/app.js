@@ -151,10 +151,10 @@
     var hint;
     if (st.model === "corr") {
       var a = m.correlation.peak_pred_by_derate[key(0)], b = m.correlation.peak_pred_by_derate[key(d)];
-      hint = "The correlation model only links power to temperature in past data. It predicts a peak of " + b.toFixed(1) + " °C at this cut, against " + a.toFixed(1) + " °C with no cut, and recommends " + pct(m.correlation.recommended_derate) + ".";
-    } else if (m.decision === "ACT") hint = "Drag to see how each power cut moves the forecast. The twin's choice is the smallest cut that meets the risk target in enough plausible explanations.";
-    else if (m.decision === "ABSTAIN") hint = "Drag to see the forecast under each cut. None of them passes the safety test, so the twin recommends none.";
-    else hint = "Oil is expected to stay under the limit. Drag to see what a cut would change.";
+      hint = "Learns from past data only. Predicted peak " + b.toFixed(1) + " °C at this cut vs " + a.toFixed(1) + " °C with none. Recommends " + pct(m.correlation.recommended_derate) + ".";
+    } else if (m.decision === "ACT") hint = "Drag to try other cuts. The twin picks the smallest safe one.";
+    else if (m.decision === "ABSTAIN") hint = "Drag to try cuts. None passes the safety test, so it recommends none.";
+    else hint = "Oil stays under the limit. Drag to see what a cut changes.";
     $("derate-hint").textContent = hint;
   }
 
@@ -181,10 +181,10 @@
     var why;
     if (m.decision === "ABSTAIN") {
       why = r.why.indexOf("cannot reach") >= 0 || r.why.indexOf("even the central") >= 0
-        ? "Even the largest allowed cut leaves the risk above target, so cutting power alone cannot solve this."
-        : "A cut would help if the cooler is degraded, but the data cannot tell a degraded cooler from a healthy one. A wrong guess would waste energy or give false comfort.";
-    } else if (m.decision === "ACT") why = "This is the smallest cut on a " + pct(GRID[1], 1) + " grid that reaches the target in at least " + pct(POL.min_robust_share) + " of the plausible explanations and lowers the risk by a real margin. Energy cost never relaxes safety.";
-    else why = "Even the central forecast is within target, so cutting power would only waste energy." + (c0.p_worst > POL.target_alarm_prob ? " The worst plausible case is above target, so keep watching." : "");
+        ? "Even the largest allowed cut leaves the risk too high."
+        : "The data cannot tell a worn cooler from a healthy one, so any cut is a guess.";
+    } else if (m.decision === "ACT") why = "Smallest cut that reaches the target in at least " + pct(POL.min_robust_share) + " of plausible explanations.";
+    else why = "Cutting would only waste energy." + (c0.p_worst > POL.target_alarm_prob ? " Worst case is above target, so keep watching." : "");
     html += '<p class="v-why">' + why + '</p>';
     html += '<ul class="v-checks">' + r.safety_checks.map(function (s) { return '<li class="' + (s.passed ? "" : "fail") + '">' + s.check.replace(/predicted peak stays below limit with the target probability in every plausible hypothesis share/, "forecast stays under the limit with the target probability") + '</li>'; }).join("") + '</ul>';
     box.innerHTML = html;
@@ -288,6 +288,19 @@
     $("verify-out").textContent = st.verify ? verifyText() : ""; render(false);
   });
   window.addEventListener("resize", function () { });
+
+  (function heroCards() {
+    var E = D.evaluation_v1 || D.evaluation_v2, t = $("trio"); if (!t) return;
+    var p = function (x) { return Math.round(x * 100) + "%"; };
+    var none = E.reference_no_action_alarm_rate[0], g = E.methods.m3, al = E.methods.m2;
+    var save = Math.round((1 - g.energy_lost.value / al.energy_lost.value) * 100);
+    [["With no action", p(none), "of moments end up over the oil limit.", ""],
+     ["With the twin", p(g.overheating_remaining.value), "still do. It acts only when sure, and abstains " + p(g.abstain_rate.value) + " of the time.", ""],
+     ["Energy given up", save + "% less", "than always cutting power.", "hl"]].forEach(function (c) {
+      var d = h("div", { class: "tcard " + c[3] }); d.appendChild(h("div", { class: "tl" }, c[0])); d.appendChild(h("div", { class: "tn" }, c[1])); d.appendChild(h("p", { class: "td" }, c[2])); t.appendChild(d);
+    });
+    $("trio-note").textContent = "Simulated data: " + E.n_runs + " runs, " + E.n_moments.toLocaleString("en-US") + " moments, calibrated on real Wind Farm A.";
+  })();
 
   (function limitsNumber() {
     var E = D.evaluation_v1 || D.evaluation_v2, n = $("ineff"); if (n) n.textContent = Math.round(E.methods.m3.ineffective_rate.value * 10) + " in 10";
@@ -430,7 +443,7 @@
     function met(b) { return b ? "met" : "not met"; }
     note.innerHTML = "<p><b>Declared before the run</b> (hash " + G.preregistration_sha256.slice(0, 10) + "): " + "worn cooler in hot, windy weather shows power into oil reliably (<b>" + met(H_.H1_S7_hot_windy_power_to_oil_stable_positive) + "</b>); worn cooler over all weather does not (<b>" + met(H_.H2_S7_all_power_to_oil_not_stable) + "</b>); healthy cooler in hot, windy weather does not (<b>" + met(H_.H3_S5_hot_windy_power_to_oil_not_stable) + "</b>).</p>" +
       "<p>The search uses physical rules (nothing causes the weather; bearing and generator speed are effects) and linear tests, which add some extra links because power depends non-linearly on wind. It also misses ambient temperature into oil in every regime, a link the engine does use. So the engine does not take its structure from this graph: it uses a fixed one (power and ambient into oil through a capacity-limited cooler), and this panel shows where the data do and do not back it. One simulated run per cooler; no real-turbine graph has been computed.</p>";
-    hy.appendChild(note);
+    var det = h("details", { class: "more" }); det.appendChild(h("summary", {}, "How the graph was made and what it misses")); det.appendChild(note); hy.appendChild(det);
   })();
   buildTabs(); buildEvalTabs(); renderReal();
   // start on the success case; glide the slider from 0 to the twin's choice

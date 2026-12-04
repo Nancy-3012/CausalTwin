@@ -14,22 +14,27 @@
 <a class="skip" href="#console">Skip to the demo</a>
 <header class="top">
   <div class="top-in">
-    <span class="mark">Gearbox Causal Twin</span>
-    <nav aria-label="Sections"><a href="#console">Demo</a><a href="#try">Try it</a><a href="#graph">Causal graph</a><a href="#receipt">Evidence</a><a href="#scoreboard">Scoreboard</a><a href="#real">Real turbines</a><a href="#limits">Limits</a></nav>
+    <span class="mark"><i class="logo" aria-hidden="true"></i>Causal Twin</span>
+    <nav aria-label="Sections"><a href="#stage">Demo</a><a href="#graph">Why</a><a href="#scoreboard">Results</a><a href="#limits">Limits</a></nav>
+    <a class="navcta" href="#try">Try your own</a>
   </div>
 </header>
 
 <main>
 <section id="console" class="console" aria-labelledby="h1">
   <div class="intro">
-    <h1 id="h1">Will cutting power actually cool the gearbox? The twin works it out, and says so when it cannot.</h1>
-    <p class="lede">Gearbox oil is heading for its temperature limit. A rule of thumb cuts power and hopes. This twin predicts what each cut would really do, picks the smallest one that is safe, and refuses to recommend anything when the evidence is too thin.</p>
+    <p class="chip">Causal digital twin · wind turbine gearbox oil</p>
+    <h1 id="h1">Will cutting power actually cool the gearbox?</h1>
+    <p class="lede">The twin predicts what each cut does, picks the smallest safe one, and says so when it cannot tell.</p>
+    <div class="cta-row"><a class="cta" href="#stage">See the demo</a><a class="cta-link" href="#try">Try your own situation</a></div>
+    <div class="trio" id="trio" aria-label="Headline results"></div>
+    <p class="trio-note" id="trio-note"></p>
   </div>
 
   <div class="moments" role="tablist" aria-label="Choose a moment to inspect" id="moments"></div>
   <p class="editlive" id="editlive" hidden><a href="#try">Change this situation</a></p>
 
-  <div class="stage">
+  <div class="stage" id="stage">
     <div class="chartcol">
       <div class="chartbar">
         <div class="seg" role="group" aria-label="Which model to show" id="modelseg">
@@ -64,13 +69,13 @@
 <section id="try" class="band alt" aria-labelledby="h-try">
   <div class="band-in">
     <h2 id="h-try">Try a situation of your own</h2>
-    <p class="sub">The real decision engine analyses it on the spot, the same code the tests run. Build a simulated day with the sliders, or paste three days of your own readings. The answer opens in the demo above.</p>
+    <p class="sub">Build a day with sliders, or paste your own readings. The live engine answers in the demo above.</p>
     <div class="seg" role="group" aria-label="How to enter a situation" id="tryseg">
       <button type="button" aria-pressed="true" data-t="build">Build a situation</button>
       <button type="button" aria-pressed="false" data-t="data">Paste your data</button>
     </div>
     <div id="try-build" class="trybox">
-      <p class="hint" style="min-height:0;margin-top:1rem">Start from an example, then change anything. The twin was tested where the oil is close to its limit (about 53 to 56.5 °C, ambient 20 °C or more); elsewhere it says so and declines.</p>
+      <p class="hint" style="min-height:0;margin-top:1rem">Tested only near the limit (oil about 53 to 56.5 °C, ambient 20 °C or more). Elsewhere it declines.</p>
       <div class="presets" id="presets" role="group" aria-label="Example situations"></div>
       <div class="tryform">
         <div class="field"><label for="f-amb">Ambient temperature <output id="o-amb" for="f-amb"></output></label><input type="range" id="f-amb" min="10" max="40" step="1" value="31"></div>
@@ -83,7 +88,7 @@
       <div class="actions"><button type="button" class="btn" id="go-build">Analyse this situation</button><button type="button" class="btn ghost" id="go-random">Another random day</button></div>
     </div>
     <div id="try-data" class="trybox" hidden>
-      <p class="hint" style="min-height:0;margin-top:1rem">Paste 10 minute readings with a header row: <code>oil,power,ambient</code>. Power is the share of rated power (1 is rated). The last 433 rows (3 days) are used. The analysis does not store your data. There is no ground truth for your own data, so the simulator check is not offered.</p>
+      <p class="hint" style="min-height:0;margin-top:1rem">Header <code>oil,power,ambient</code>; power as share of rated. Last 433 rows (3 days) used. Nothing is stored.</p>
       <textarea id="csv" rows="7" spellcheck="false" aria-label="Paste your readings as CSV" placeholder="oil,power,ambient&#10;54,0.81,31.2&#10;..."></textarea>
       <div class="actions" style="margin-top:.8rem">
         <label class="field" style="margin:0">Hour of the last row <select id="d-hour"></select></label>
@@ -100,7 +105,7 @@
 <section id="graph" class="band" aria-labelledby="h-graph">
   <div class="band-in">
     <h2 id="h-graph">What causes what, and when</h2>
-    <p class="sub">The twin does not assume one fixed picture. It searches 120-day windows of readings for lagged cause and effect, and counts how often each link shows up. The picture changes with the weather, because a healthy cooler hides the effect of power until it runs out of capacity.</p>
+    <p class="sub">Cause and effect shift with the weather: a healthy cooler hides the effect of power until it runs out of capacity.</p>
     <div class="gcontrols">
       <div><span class="lbl">Cooler</span><div class="seg small" role="group" aria-label="Which simulated cooler" id="gseg-sc"></div></div>
       <div><span class="lbl">Operating regime</span><div class="seg small" role="group" aria-label="Which operating regime" id="gseg-rg"></div></div>
@@ -117,7 +122,7 @@
 <section id="receipt" class="band alt" aria-labelledby="h-receipt">
   <div class="band-in">
     <h2 id="h-receipt">Every decision comes with its evidence</h2>
-    <p class="sub">For the moment selected above: what the twin saw, what it tried, and why it accepted or rejected each option.</p>
+    <p class="sub">What the twin saw, tried, and why it accepted or rejected each cut.</p>
     <div id="receipt-body"></div>
   </div>
 </section>
@@ -134,9 +139,9 @@
 <section id="real" class="band alt" aria-labelledby="h-real">
   <div class="band-in">
     <h2 id="h-real">Does the thermal model hold up on real turbines?</h2>
-    <p class="sub">A rollout-fitted version of the model was trained on four turbines of EDP's Wind Farm A and tested on the fifth, using the real power and ambient temperature. Forecast error 6 hours ahead, in degrees C. <span class="badge real">Real SCADA data</span></p>
+    <p class="sub">Trained on four real turbines, tested on a fifth. Forecast error 6 hours ahead, in °C. <span class="badge real">Real SCADA data</span></p>
     <div id="real-body"></div>
-    <p class="note">These data hold no derating, so this checks the temperature prediction only. It does not show what a power cut does on a real machine.</p>
+    <p class="note">Checks the temperature forecast only. No real derating in these data.</p>
   </div>
 </section>
 
@@ -144,22 +149,26 @@
   <div class="band-in">
     <h2 id="h-limits">What this does not show</h2>
     <ul class="limits">
-      <li>Nothing here proves the effect of a power cut on a real turbine. The real datasets contain no derating. Effects are measured in a simulator calibrated on real Farm A data, which both the twin and its test use, so the twin has an advantage there.</li>
+      <li>Nothing here proves a power cut cools a real turbine. The real datasets contain no derating, and effects are measured in a simulator the twin was calibrated on.</li>
       <li>The 57 &deg;C limit, the 10% risk target and the 30% cut cap are assumptions. The real alarm limit is not in the data.</li>
-      <li>About <span id="ineff">4 in 10</span> of the cuts the twin recommends are ineffective by a strict test (peak oil falls by less than 0.3 &deg;C). One moment above shows one.</li>
-      <li>A test step that could tell a healthy cooler from a degraded one did not work in this design, so it is not part of the product. A cooler-return temperature signal, present in some other SCADA systems and absent from Farm A, would be the way to add it.</li>
-      <li>The thermal model was checked on real turbines with a fit that predicts temperatures well. The decision engine uses a different fit of the same model, because that one made better decisions in simulation. Its real-data accuracy is weaker: it was checked on one turbine only (turbine 21), where near the limit its 6 hour error was 4.3 &deg;C against 4.5 &deg;C for repeating the last reading (results/evaluation_v2.md).</li>
-      <li>Your own situation: the live analysis refuses outside the range the twin was tested in (oil about 53 to 56.5 &deg;C, ambient 20 &deg;C or more). It uses one model fitted ahead of time on simulated data, so pasted real readings are analysed with a model that has not been fitted to that turbine.</li>
-      <li>Only offline analysis. The twin never talks to a turbine controller.</li>
+      <li>About <span id="ineff">4 in 10</span> of the cuts the twin recommends are ineffective: peak oil falls by less than 0.3 &deg;C.</li>
+      <li>Offline analysis only. The twin never talks to a turbine controller.</li>
     </ul>
+    <details class="more"><summary>More detail</summary>
+    <ul class="limits">
+      <li>A test step that could tell a healthy cooler from a degraded one did not work in this design, so it is not part of the product. A cooler-return temperature signal, absent from Farm A, would be the way to add it.</li>
+      <li>The decision engine uses a different fit of the thermal model than the one checked on real turbines, because it made better decisions in simulation. Its real-data accuracy is weaker: checked on one turbine only (turbine 21), near the limit its 6 hour error was 4.3 &deg;C against 4.5 &deg;C for repeating the last reading (results/evaluation_v2.md).</li>
+      <li>Your own data: the live analysis refuses outside the tested range (oil about 53 to 56.5 &deg;C, ambient 20 &deg;C or more) and uses one model fitted on simulated data, not on your turbine.</li>
+      <li>We searched public Kelmarsh logs (6 turbines, 2020) for thermal derate events and found none; its curtailment fields are empty.</li>
+    </ul></details>
   </div>
 </section>
 </main>
 
 <footer class="foot">
   <div class="band-in">
-    <p>Built for SpectoV National Hackathon SNH'26, track AI-01. Individual entry. Built with AI assistance (Claude), disclosed as the rules require; every result number on this page is read from files that scripts in the repository produce (tests/test_published.py checks this); the assumptions and test thresholds named in the limits are typed constants and are labelled as such.</p>
-    <p>Real data: CARE to Compare, Wind Farm A (EDP open data), CC BY-SA 4.0. Tools: Python, NumPy, pandas, scikit-learn, SciPy, Tigramite (GPL-3.0).</p>
+    <p>SpectoV National Hackathon SNH'26, track AI-01. Individual entry, built with AI assistance (Claude), as disclosed. This page reads every result number from files the repository's scripts produce.</p>
+    <p>Real data: CARE to Compare, Wind Farm A (EDP), CC BY-SA 4.0. Tools: Python, NumPy, pandas, scikit-learn, SciPy, Tigramite.</p>
   </div>
 </footer>
 
