@@ -147,7 +147,7 @@
   }
   function renderControl() {
     var m = M(), d = dval();
-    $("derate-out").textContent = pct(d, d * 1000 % 10 ? 1 : 0);
+    $("derate-out").textContent = pct(d, d * 1000 % 10 ? 1 : 0); $("derate").setAttribute("aria-valuetext", $("derate-out").textContent + " power cut");
     var hint;
     if (st.model === "corr") {
       var a = m.correlation.peak_pred_by_derate[key(0)], b = m.correlation.peak_pred_by_derate[key(d)];
@@ -236,6 +236,7 @@
     var wrapB = h("div", { class: "bars" });
     ["m1", "m2", "m3"].forEach(function (k) { var o = E.methods[k].energy_lost; wrapB.appendChild(h("div", { class: "lbl" }, NAMES[k])); var d = h("div"); d.appendChild(bar(300, [{ v: o.value * 100, ci: o.ci95.map(function (x) { return x * 100; }), color: k === "m3" ? "#1F8A83" : k === "m2" ? "#6FB5AF" : "#C9D2D8" }], 4, "%")); wrapB.appendChild(d); });
     b.appendChild(wrapB); b.appendChild(h("p", { class: "note barnote" }, "The twin gives up " + pct(E.methods.m3.energy_lost.value, 1) + " against " + pct(E.methods.m2.energy_lost.value, 1) + " for always cutting: " + Math.round((1 - E.methods.m3.energy_lost.value / E.methods.m2.energy_lost.value) * 100) + "% less.")); grid.appendChild(a); grid.appendChild(b); body.appendChild(grid);
+    Array.prototype.forEach.call(grid.querySelectorAll(".bars > div"), function (dv) { var l = dv.previousElementSibling, sv = dv.querySelector("svg"), tx = dv.querySelector("text"); if (l && sv && tx) sv.setAttribute("aria-label", l.textContent + ": " + tx.textContent); });
     var T = '<div class="tablewrap" style="margin-top:2rem;max-width:64rem"><table><thead><tr><th>Method</th><th>Alarms avoided</th><th>Acts in</th><th>Cuts that are ineffective</th><th>Abstains in</th></tr></thead><tbody>';
     ["m1", "m2", "m3"].forEach(function (k) { var o = E.methods[k]; T += '<tr' + (k === "m3" ? ' class="pick"' : "") + '><td>' + NAMES[k] + '</td><td>' + pct(o.overheating_avoided.value, 1) + '</td><td>' + pct(o.action_rate.value) + ' of moments</td><td>' + pct(o.ineffective_rate.value) + '</td><td>' + pct(o.abstain_rate.value) + '</td></tr>'; });
     T += '</tbody></table></div>';
@@ -264,13 +265,15 @@
       el("rect", { x: 4, y: 28, width: X(pe) - 4, height: 19, fill: "#B8C3CB", rx: 2 }, s); el("text", { x: X(pe) + 7, y: 42, style: "font-size:14px;fill:#566677" }, s, r1(pe) + " °C if we just repeat the current temperature");
       d.appendChild(s); g.appendChild(d);
     }
-    var sum = h("div", { class: "bars sumbars" });
+    var nearTw = 0, nearPe = 0, sum = h("div", { class: "bars sumbars" });
     [["all", "all hours"], ["near_limit", "oil near the limit"]].forEach(function (p) {
       var T = [], P = []; D.r1_real.forEach(function (t) { if (t[p[0]]) { T.push(t[p[0]].rmse_360min); P.push(t[p[0]].persistence_rmse_360min); } }); if (!T.length) return;
       var m = function (v) { return v.reduce(function (x, y) { return x + y; }, 0) / v.length; };
       barRows(sum, "Average of " + T.length + " turbines<small>" + p[1] + "</small>", m(T), m(P), T.length, "Average forecast error across " + T.length + " turbines, " + p[1]);
+      if (p[0] === "near_limit") nearTw = m(T), nearPe = m(P);
     });
     body.appendChild(sum);
+    if (nearTw) body.appendChild(h("p", { class: "note" }, "Repeating the current temperature also does better near the limit, but the twin\u2019s error is still about " + Math.round(nearTw / nearPe * 100) + "% of it (" + r1(nearTw) + " against " + r1(nearPe) + " °C on average)."));
     var grid = h("div", { class: "bars" });
     D.r1_real.forEach(function (t) {
       [["all", "all hours"], ["near_limit", "oil near the limit"]].forEach(function (p) {
