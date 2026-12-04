@@ -208,7 +208,7 @@
   }
 
   /* ---------- scoreboard ---------- */
-  var NAMES = { m1: "Correlation model", m2: "Causal, always acts", m3: "Causal with gate (ours)" };
+  var NAMES = { m1: "Correlation model", m2: "Causal, always acts", m3: "The twin (causal + gate)" };
   function bar(svgW, rows, max, unit, ref) {
     var rh = 30, w = svgW, hgt = rows.length * rh + 2, s = el("svg", { viewBox: "0 0 " + w + " " + hgt, role: "img", "aria-label": "Bar chart" });
     var X = function (v) { return 4 + v / max * (w - 70); };
@@ -223,7 +223,7 @@
   function renderScore(which) {
     var E = which === "v2" ? D.evaluation_v2 : which === "rep" ? D.evaluation_rep : D.evaluation_v1, body = $("score-body"); body.innerHTML = "";
     var NOTE = { v1: "Pre-registered: thresholds, methods and hypotheses were committed before the runs. Seeds 1000 to 1039.", rep: "The same engine on fresh seeds 2000 to 2039. Chosen after seeing the alternative fit below, so exploratory, not pre-registered. It reproduces Evaluation 1 closely.", v2: "Pre-registered. A second model fit (trained on 6-hour forecast errors) predicts real turbine temperatures better, yet made the decisions worse here: it abstains twice as often and cuts power wrongly in healthy-cooler runs. The product does not use it." };
-    $("score-sub").textContent = E.n_runs + " runs, " + E.n_moments.toLocaleString() + " decision moments with oil near the limit, all simulated. " + NOTE[which] + " Bars show the share of moments that still overheat, with 95% intervals.";
+    var Em = E.methods; $("score-sub").textContent = "The twin acts less, gives up " + Math.round((1 - Em.m3.energy_lost.value / Em.m2.energy_lost.value) * 100) + "% less energy than always cutting, and still avoids " + Math.round(Em.m3.overheating_avoided.value * 100) + "% of alarms (always cutting avoids " + Math.round(Em.m2.overheating_avoided.value * 100) + "%). " + E.n_runs + " runs, " + E.n_moments.toLocaleString() + " decision moments with oil near the limit, all simulated. " + NOTE[which] + " Bars show the share of moments that still overheat, with 95% intervals.";
     var grid = h("div", { class: "scoregrid" });
     var a = h("div"); a.appendChild(h("h3", {}, "Moments that still overheat (lower is better)"));
     var rowsA = [{ v: E.reference_no_action_alarm_rate[0] * 100, ci: E.reference_no_action_alarm_rate[1].map(function (x) { return x * 100; }), color: "#9AA7B2" }];
@@ -241,7 +241,7 @@
     T += '</tbody></table></div>';
     var PLAIN = { H1: "the gate's cuts are less often ineffective than both other methods", H2: "the gate avoids at least 60% as many alarms as the always-acting model", H3: "adding a test step does not hurt", H4: "in healthy-cooler scenarios the gate rarely cuts (10% of moments or fewer)", H5: "when a cut can prevent an alarm, the gate makes an effective cut at least 40% of the time", H6: "the correlation model does not beat the gate", H7: "the gate gives up at most 60% of the always-acting model's energy", H8: "this fit avoids about as many alarms as Evaluation 1 (within 2 points)" };
     var hy = E.hypotheses_pass, keys = Object.keys(hy), ok = keys.filter(function (k) { return hy[k]; }).length, failed = keys.filter(function (k) { return !hy[k]; }).map(function (k) { return PLAIN[k.split(" ")[0]] || k; });
-    T += '<p class="note"><b>' + ok + ' of ' + keys.length + ' pre-registered hypotheses held.</b>' + (failed.length ? ' Not met: ' + failed.join("; ") + '.' : "") + '</p>' +
+    T += '<p class="note"><b>' + ok + ' of ' + keys.length + ' pre-registered hypotheses held.</b>' + (failed.length ? ' One did not: ' + failed.join("; ") + '. So the gain is in energy and selectivity, not in each cut working better.' : "") + '</p>' +
          '<p class="note">The gate gives up about ' + Math.round((1 - E.methods.m3.energy_lost.value / E.methods.m2.energy_lost.value) * 100) + '% less energy than the causal model that always acts, and leaves more moments overheating (' + pct(E.methods.m3.overheating_remaining.value, 1) + ' against ' + pct(E.methods.m2.overheating_remaining.value, 1) + '). It trades some protection for restraint. The correlation model avoids almost nothing.</p>';
     body.appendChild(h("div", {}, T));
   }
@@ -255,6 +255,9 @@
   var r1 = function (x) { return (Math.round(x * 10 + 1e-9) / 10).toFixed(1); }; // stored values have 2 decimals; round half up so 2.15 reads 2.2
   function renderReal() {
     var body = $("real-body"); if (!D.r1_real) return; body.innerHTML = "";
+    (function () { var tw = [], pe = []; D.r1_real.forEach(function (t) { if (t.near_limit) { tw.push(t.near_limit.rmse_360min); pe.push(t.near_limit.persistence_rmse_360min); } }); if (!tw.length) return;
+      var lo = function (v) { return Math.min.apply(null, v).toFixed(1); }, hi = function (v) { return Math.max.apply(null, v).toFixed(1); };
+      body.appendChild(h("p", { class: "takeaway" }, "Near the limit, on " + tw.length + " held-out real turbines, the 6 hour forecast is off by " + lo(tw) + " to " + hi(tw) + " °C. Repeating the current temperature is off by " + lo(pe) + " to " + hi(pe) + " °C.")); })();
     var grid = h("div", { class: "bars" });
     D.r1_real.forEach(function (t) {
       [["all", "all hours"], ["near_limit", "oil near the limit"]].forEach(function (p) {
@@ -303,7 +306,7 @@
   })();
 
   (function limitsNumber() {
-    var E = D.evaluation_v1 || D.evaluation_v2, n = $("ineff"); if (n) n.textContent = Math.round(E.methods.m3.ineffective_rate.value * 10) + " in 10";
+    var E = D.evaluation_v1 || D.evaluation_v2, n = $("ineff"), ef = $("effprev"); if (ef) ef.textContent = Math.round(E.methods.m3.effective_among_preventable.value * 100) + "%"; if (n) n.textContent = Math.round(E.methods.m3.ineffective_rate.value * 10) + " in 10";
   })();
 
   /* ---------- live analysis (POST /api/analyze runs the real engine) ---------- */
@@ -427,14 +430,14 @@
       // side panel
       var po = R.edges.filter(function (e) { return e.source === "power" && e.target === "oil" && e.lag === 1; })[0], n = R.windows_used, side = $("gside"), nTrue = G.true_observed_links.length;
       var html = '<h3>' + SCN[sel.sc] + ', ' + RGN[sel.rg].toLowerCase() + '</h3>';
-      html += '<p class="big">' + R.true_found.length + ' of ' + nTrue + ' true links found reliably, ' + R.extra_stable.length + ' extra.</p>';
+      html += '<p class="big">' + R.true_found.length + ' of ' + nTrue + ' true links found reliably, ' + R.extra_stable.length + ' extra.</p><p class="gwhy">The search is informative, not authoritative. That is why the engine keeps a fixed structure and uses this graph as a check.</p>';
       html += '<p class="gwhy"><b>Why this matters for a power cut.</b> The twin asks whether changing power can lower the future gearbox temperature. It does not treat a correlation as proof that a cut will work: the recommendation comes from the forecast model and the simulator check, and this graph shows where the data support a power effect at all.</p>';
       html += '<p>Power into oil, the link a power cut relies on: ' + (po ? '<b>seen in ' + Math.round(po.freq * n) + ' of ' + n + ' windows</b>' + (po.stable ? ' (reliable)' : ' (not reliable)') : '<b>never seen</b>') + '.</p>';
       html += '<p>' + (sel.rg === "ALL" ? "" : "This regime covers about " + Math.round(R.regime_share_mean * 100) + "% of the readings" + (R.windows_skipped ? "; " + R.windows_skipped + " of " + (n + R.windows_skipped) + " windows had too few of them and were skipped" : "") + ". ") + 'Bearing temperature and generator speed move with the oil, but they are effects: changing them changes nothing. The only lever is the power cut.</p>';
-      html += '<dl class="gdefs"><dt>Seen</dt><dd>The share of the 120-day windows in which the link was found. 100% means every window; below 80% is treated as not reliable.</dd><dt>Strength</dt><dd>How strongly the cause moves the effect once the other variables are accounted for (a partial correlation, from -1 to 1). 0 means no link; the sign shows the direction; values near 0.1 are weak.</dd><dt>In simulator\u2019s graph?</dt><dd>Whether the link is part of the cause-and-effect structure the simulator was built with. That is a check of the search method on simulated data. It does not prove the link holds on any real turbine.</dd></dl>';
+      html += '<details class="more"><summary>What the columns mean</summary><dl class="gdefs"><dt>Seen</dt><dd>The share of the 120-day windows in which the link was found. 100% means every window; below 80% is treated as not reliable.</dd><dt>Strength</dt><dd>How strongly the cause moves the effect once the other variables are accounted for (a partial correlation, from -1 to 1). 0 means no link; the sign shows the direction; values near 0.1 are weak.</dd><dt>In simulator\u2019s graph?</dt><dd>Whether the link is part of the cause-and-effect structure the simulator was built with. That is a check of the search method on simulated data. It does not prove the link holds on any real turbine.</dd></dl></details>';
       html += '<table class="gtable"><caption class="sr">Links seen in at least half of the windows</caption><thead><tr><th>Link</th><th>When</th><th class="n">Seen</th><th class="n">Strength</th><th>In simulator\u2019s graph?</th></tr></thead><tbody>';
-      R.edges.filter(function (e) { return e.freq >= 0.5; }).forEach(function (e) { html += "<tr><td>" + NAMES[e.source] + " → " + NAMES[e.target] + "</td><td>" + lagTxt(e.lag) + '</td><td class="n">' + Math.round(e.freq * 100) + '%</td><td class="n">' + e.median_partial_corr.toFixed(2) + "</td><td>" + (e.true ? "yes" : "no, extra") + "</td></tr>"; });
-      R.true_missed.forEach(function (l) { html += "<tr><td>" + NAMES[l[0]] + " → " + NAMES[l[1]] + "</td><td>" + lagTxt(l[2]) + '</td><td class="n">–</td><td class="n">–</td><td>yes, but missed</td></tr>'; });
+      R.edges.filter(function (e) { return e.freq >= 0.5; }).sort(function (x, y) { return y.freq - x.freq; }).forEach(function (e) { html += "<tr><td>" + NAMES[e.source] + " → " + NAMES[e.target] + "</td><td>" + lagTxt(e.lag) + '</td><td class="n">' + Math.round(e.freq * 100) + '%</td><td class="n">' + e.median_partial_corr.toFixed(2) + "</td><td>" + (e.true ? '<span class="gy">yes</span>' : '<span class="gx">extra</span>') + "</td></tr>"; });
+      R.true_missed.forEach(function (l) { html += "<tr><td>" + NAMES[l[0]] + " → " + NAMES[l[1]] + "</td><td>" + lagTxt(l[2]) + '</td><td class="n">–</td><td class="n">–</td><td><span class="gm">missed</span></td></tr>'; });
       html += "</tbody></table><p class=\"note\">Links seen in fewer than half the windows are not listed here; the full list is in results/graph_stability.json.</p>";
       side.innerHTML = html;
     }

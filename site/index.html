@@ -25,7 +25,7 @@
   <div class="intro">
     <p class="chip">Causal digital twin · wind turbine gearbox oil</p>
     <h1 id="h1">Will cutting power actually cool the gearbox?</h1>
-    <p class="lede">The twin predicts what each cut does, picks the smallest safe one, and says so when it cannot tell.</p>
+    <p class="lede">It predicts what each cut would really do, picks the smallest safe one, and refuses to recommend anything when the evidence is too thin.</p>
     <div class="cta-row"><a class="cta" href="#stage">See the demo</a><a class="cta-link" href="#try">Try your own situation</a></div>
     <div class="trio" id="trio" aria-label="Headline results"></div>
     <p class="trio-note" id="trio-note"></p>
@@ -122,7 +122,7 @@
 <section id="receipt" class="band alt" aria-labelledby="h-receipt">
   <div class="band-in">
     <h2 id="h-receipt">Every decision comes with its evidence</h2>
-    <p class="sub">What the twin saw, tried, and why it accepted or rejected each cut.</p>
+    <p class="sub">It estimates the cooler's hidden capacity from three days of readings, and widens its uncertainty when it cannot pin it down. Here is what it saw and tried.</p>
     <div id="receipt-body"></div>
   </div>
 </section>
@@ -151,14 +151,15 @@
     <ul class="limits">
       <li>Nothing here proves a power cut cools a real turbine. The real datasets contain no derating, and effects are measured in a simulator the twin was calibrated on.</li>
       <li>The 57 &deg;C limit, the 10% risk target and the 30% cut cap are assumptions. The real alarm limit is not in the data.</li>
-      <li>About <span id="ineff">4 in 10</span> of the cuts the twin recommends are ineffective: peak oil falls by less than 0.3 &deg;C.</li>
+      <li>About <span id="ineff">4 in 10</span> of the cuts the twin recommends are ineffective: peak oil falls by less than 0.3 &deg;C. Even so, the cut works in <span id="effprev">about half</span> of the moments where one could help.</li>
       <li>Offline analysis only. The twin never talks to a turbine controller.</li>
     </ul>
     <details class="more"><summary>More detail</summary>
     <ul class="limits">
       <li>A test step that could tell a healthy cooler from a degraded one did not work in this design, so it is not part of the product. A cooler-return temperature signal, absent from Farm A, would be the way to add it.</li>
-      <li>The decision engine uses a different fit of the thermal model than the one checked on real turbines, because it made better decisions in simulation. Its real-data accuracy is weaker: checked on one turbine only (turbine 21), near the limit its 6 hour error was 4.3 &deg;C against 4.5 &deg;C for repeating the last reading (results/evaluation_v2.md).</li>
+      <li>The twin uses a different fit of the thermal model than the one checked on real turbines, because it made better decisions in simulation. Its real-data accuracy is weaker: checked on one turbine only (turbine 21), near the limit its 6 hour error was 4.3 &deg;C against 4.5 &deg;C for repeating the last reading (results/evaluation_v2.md).</li>
       <li>Your own data: the live analysis refuses outside the tested range (oil about 53 to 56.5 &deg;C, ambient 20 &deg;C or more) and uses one model fitted on simulated data, not on your turbine.</li>
+      <li>We did not test a plain rule such as "cut when oil passes a set value". That is the obvious next baseline.</li>
       <li>We searched public Kelmarsh logs (6 turbines, 2020) for thermal derate events and found none; its curtailment fields are empty.</li>
     </ul></details>
   </div>
