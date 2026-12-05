@@ -207,7 +207,7 @@
       <tr><td>The decision engine, running live</td><td>Every effect of a power cut (no real cuts exist in the data)</td></tr>
       <tr><td>Rollout-fitted temperature model checked on 5 held-out real turbines (Wind Farm A)</td><td>The 200-run evaluation and its answer key</td></tr>
       <tr><td>Analysis of your own pasted readings</td><td>The 57 &deg;C limit, 10% risk target and 30% cut cap</td></tr>
-      <tr><td>Under one second per answer on the live site (five test runs from India: 0.45 to 0.94 s)</td><td>The cooler's hidden capacity and the causal graph</td></tr>
+      <tr><td>Under one second per answer once warm (0.45 to 0.94 s in five runs from India); the first request after a quiet spell took 3.2 s</td><td>The cooler's hidden capacity and the causal graph</td></tr>
     </tbody></table></div>
     <h3 class="mt">Limits</h3>
     <ul class="limits">
@@ -229,21 +229,25 @@
 
 <section id="faq" class="band alt" aria-labelledby="h-faq">
   <div class="band-in">
-    <h2 id="h-faq">Questions judges ask</h2>
-    <details class="more"><summary>Why not just use a rule of thumb?</summary><p>A threshold rule reacts at the limit and cannot say what a cut will do. The twin predicts the effect of each cut size first. We did not test a plain-rule baseline, and say so under Limits.</p></details>
-    <details class="more"><summary>Why does it sometimes say "too uncertain to act"?</summary><p>It abstains when the data is incomplete, the situation is outside the tested range, or fewer than 80% of plausible explanations agree.</p></details>
-    <details class="more"><summary>Is it tested on real turbines?</summary><p>Partly. The rollout-fitted temperature model was checked on five held-out real turbines, fitting on four and testing on the fifth each time. The tested model is the rollout-fitted thermal model. The one-step fit that the engine ships was checked only on turbine 21 in an earlier run (3.4 °C against 5.1 °C for repeating the last reading). The effect of a cut was checked only in a simulator, because no real power-cut data exists.</p></details>
-    <details class="more"><summary>What data does it need?</summary><p>Three days of oil temperature, power and ambient temperature, 433 readings.</p></details>
-    <details class="more"><summary>Does it connect to a turbine controller?</summary><p>No. It is offline analysis only.</p></details>
-    <details class="more"><summary>How is it different from a monitoring dashboard?</summary><p>A dashboard shows what is happening. This tests what a cut would change, and reports its energy cost and its uncertainty.</p></details>
+    <h2 id="h-faq">What judges ask.</h2>
+    <div class="faqlist">
+    <details><summary>Why not just use a rule of thumb?</summary><p>A threshold rule reacts at the limit and cannot say what a cut will do. The twin predicts the effect of each cut size first. We did not test a plain-rule baseline, and say so under Limits.</p></details>
+    <details><summary>Why does it sometimes say "too uncertain to act"?</summary><p>It abstains when the data is incomplete, the situation is outside the tested range, or fewer than 80% of plausible explanations agree.</p></details>
+    <details><summary>Is it tested on real turbines?</summary><p>Partly. The rollout-fitted temperature model was checked on five held-out real turbines, fitting on four and testing on the fifth each time. The tested model is the rollout-fitted thermal model. The one-step fit that the engine ships was checked only on turbine 21 in an earlier run (3.4 °C against 5.1 °C for repeating the last reading). The effect of a cut was checked only in a simulator, because no real power-cut data exists.</p></details>
+    <details><summary>What data does it need?</summary><p>Three days of oil temperature, power and ambient temperature, 433 readings.</p></details>
+    <details><summary>Does it connect to a turbine controller?</summary><p>No. It is offline analysis only.</p></details>
+    <details><summary>How is it different from a monitoring dashboard?</summary><p>A dashboard shows what is happening. This tests what a cut would change, and reports its energy cost and its uncertainty.</p></details>
+    </div>
   </div>
 </section>
 </main>
 
 <footer class="foot">
   <div class="band-in">
-    <p>SpectoV National Hackathon SNH'26, track AI-01. Individual entry, built with AI assistance (Claude), as disclosed. This page reads every result number from files the repository's scripts produce.</p>
-    <p>Real data: CARE to Compare, Wind Farm A (EDP), CC BY-SA 4.0. Tools: Python, NumPy, pandas, scikit-learn, SciPy, Tigramite.</p>
+    <span class="fbrand"><i class="logo" aria-hidden="true"></i>Causal Twin</span>
+    <p class="fnote">Entry for SpectoV National Hackathon SNH'26, track AI-01. Individual entry, built with AI assistance (Claude), as disclosed. Simulated demo, not a real turbine.</p>
+    <p class="fsub">Real data: CARE to Compare, Wind Farm A (EDP), CC BY-SA 4.0. Tools: Python, NumPy, pandas, scikit-learn, SciPy, Tigramite. Every result number on this site comes from files the repository's scripts produce.</p>
+    <nav class="flinks" aria-label="Footer"><a href="index.html#stage">Try the demo</a><a href="links.html">Every link</a><a href="about.html">About</a></nav>
   </div>
 </footer>
 
