@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every link the search found | CausalTwin</title>
+<meta name="description" content="All cause-and-effect links the search found on simulated data, shown as a grid and strength bars, and which ones match the simulator's true graph.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+.lk{max-width:1120px;margin:0 auto;padding:7rem 1.4rem 3rem;position:relative;z-index:1}
+.lk h1{text-align:left;margin:0 0 .8rem;max-width:16em}
+.lk .lede{text-align:left;margin:0 0 1.4rem}
+.lk .ctl{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;margin:1rem 0 1.2rem}
+.lk .ctl .seg{display:inline-flex}
+.lk .ctl label{font-size:.85rem;color:var(--muted);margin-right:.5rem}
+.sum{display:flex;flex-wrap:wrap;gap:.7rem;margin:0 0 1.4rem}
+.sum span{background:#fff;border:1.5px solid var(--rule);border-radius:999px;padding:.35rem .9rem;font-size:.92rem}
+.sum b{font-weight:800}.sum .ok b{color:var(--teal-ink)}.sum .ex b{color:#8A5300}
+.lgrid{display:grid;grid-template-columns:1fr;gap:1.4rem}
+#bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:.2rem 2rem}
+#bars .lh{grid-column:1/-1}
+#bars ul{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 2rem}
+.pane{background:#fff;border:1.5px solid var(--rule);border-radius:12px;padding:1.1rem 1.2rem}
+.pane h2{font-size:1.15rem;margin:0 0 .2rem}.pane .sub{color:var(--muted);font-size:.88rem;margin:0 0 .9rem}
+table.mx{border-collapse:separate;border-spacing:6px;width:100%}
+table.mx th{border:0;background:none;font-size:.8rem;color:var(--muted);font-weight:700;text-align:left;padding:.2rem .3rem}
+table.mx th.r{white-space:nowrap;color:var(--ink)}
+table.mx td{vertical-align:top;background:#F2F5F4;border-radius:8px;padding:.35rem;min-width:110px;height:64px}
+table.mx td.self{background:transparent}
+.chip2{display:block;border-radius:6px;padding:.22rem .45rem;margin:0 0 .25rem;font-size:.78rem;line-height:1.25;cursor:default;border:1.5px solid transparent}
+.chip2 b{font-size:.92rem}
+.chip2.ok{background:var(--teal-soft);color:var(--teal-ink)}
+.chip2.ex{background:var(--amber-soft);color:#7A4A00}
+.chip2.mid{background:#E8ECEF;color:#4E5E6C}
+.chip2.miss{background:transparent;border:1.5px dashed #8794A0;color:#4E5E6C}
+.dimk .chip2:not(.hk),.dimk .lrow:not(.hk){opacity:.25}
+.chip2.hk,.lrow.hk{box-shadow:0 0 0 2px var(--ink)}
+.leg{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.82rem;color:var(--muted);margin:.8rem 0 0}
+.leg i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+.banner{display:inline-block;background:var(--amber-soft);color:#8A5300;font-weight:700;font-size:.85rem;border-radius:8px;padding:.45rem .8rem;margin:0 0 1rem}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="index.html" style="text-decoration:none;color:inherit"><i class="logo" aria-hidden="true"></i>Causal Twin</a>
+    <nav aria-label="Sections"><a href="index.html#graph">Back to the graph</a><a href="about.html">About</a></nav>
+    <a class="navcta" href="index.html#stage">Open the demo</a>
+  </div>
+</header>
+<main class="lk">
+  <p class="banner">Simulated data, not a real turbine. "True" means the simulator's known graph.</p>
+  <h1>Every link the search found</h1>
+  <p class="lede">The search looks for cause-and-effect links in 120-day windows of data. Here is each link it found, how strong it is, how often it appeared, and whether it is in the simulator's true graph.</p>
+  <div class="ctl">
+    <div><label>Cooler</label><span class="seg" id="seg-sc"></span></div>
+    <div><label>Weather</label><span class="seg" id="seg-rg"></span></div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="lgrid">
+    <section class="pane" aria-labelledby="mx-h">
+      <h2 id="mx-h">Cause to effect</h2>
+      <p class="sub">Read across: the row is the cause, the column is the effect. Each chip shows strength and how often it was seen.</p>
+      <div id="mx" style="overflow-x:auto"></div>
+      <div class="leg"><span><i style="background:var(--teal-soft)"></i>true link, found</span><span><i style="background:var(--amber-soft)"></i>extra, not in the true graph</span><span><i style="background:#E8ECEF"></i>true link, not reliable</span><span><i style="border:1.5px dashed #8794A0"></i>true link, missed</span></div>
+    </section>
+    <section class="pane" aria-labelledby="bar-h">
+      <h2 id="bar-h">Strength</h2>
+      <p class="sub">Bar length is strength. A fainter bar was seen in fewer windows. Hover a chip or a bar to match it on both sides.</p>
+      <div id="bars"></div>
+    </section>
+  </div>
+  <details class="more" style="margin-top:1.4rem"><summary>What the numbers mean</summary>
+    <dl class="gdefs"><dt>Seen</dt><dd>The share of the 120-day windows in which the link was found. 100% means every window. Below 80% is treated as not reliable.</dd><dt>Strength</dt><dd>How strongly the cause moves the effect once the other variables are accounted for (a partial correlation, from -1 to 1). 0 means no link, and values near 0.1 are weak.</dd><dt>True graph</dt><dd>The cause-and-effect structure the simulator was built with. This checks the search method on simulated data. It does not prove the link holds on a real turbine.</dd></dl>
+  </details>
+  <p class="note">Links seen in fewer than half the windows are not listed. The full list is in results/graph_stability.json.</p>
+  <a class="back" href="index.html#graph" style="font-weight:600">Back to the graph</a>
+</main>
+<script src="data/graph_data.js"></script>
+<script>
+(function () {
+  var G = window.GRAPH; if (!G) return;
+  var NAMES = { wind: "Wind", ambient: "Ambient", power: "Power", oil: "Oil temp", bearing: "Bearing temp", gen_rpm: "Generator speed", derate: "Power cut", cooler: "Cooler capacity" };
+  var ORDER = ["wind", "ambient", "power", "oil", "bearing", "gen_rpm"];
+  var SCN = { S7_competing_causes: "Worn", S5_hot_summer: "Healthy" }, RGN = { ALL: "All weather", MILD: "Mild", HOT_WINDY: "Hot and windy" };
+  var sel = { sc: Object.keys(G.scenarios)[0], rg: "ALL" };
+  var $ = function (id) { return document.getElementById(id); };
+  var lag = function (l) { return l ? "+" + l * 10 + " min" : "same time"; };
+  var key = function (s, t, l) { return s + "|" + t + "|" + l; };
+  function seg(id, items, k) {
+    var box = $(id); box.innerHTML = "";
+    items.forEach(function (it) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", String(sel[k] === it[0])); b.textContent = it[1]; b.onclick = function () { sel[k] = it[0]; draw(); }; box.appendChild(b); });
+  }
+  function draw() {
+    seg("seg-sc", Object.keys(G.scenarios).map(function (k) { return [k, SCN[k] || k]; }), "sc");
+    seg("seg-rg", ["ALL", "MILD", "HOT_WINDY"].filter(function (k) { return G.scenarios[sel.sc].regimes[k]; }).map(function (k) { return [k, RGN[k]]; }), "rg");
+    var R = G.scenarios[sel.sc].regimes[sel.rg], n = R.windows_used;
+    var E = R.edges.filter(function (e) { return e.freq >= 0.5; }).sort(function (a, b) { return b.freq - a.freq || Math.abs(b.median_partial_corr) - Math.abs(a.median_partial_corr); });
+    var have = {}; E.forEach(function (e) { have[key(e.source, e.target, e.lag)] = 1; });
+    var M = R.true_missed.filter(function (l) { return !have[key(l[0], l[1], l[2])]; });
+    var items = E.map(function (e) { return { s: e.source, t: e.target, l: e.lag, f: e.freq, c: e.median_partial_corr, cls: e.true ? (e.stable ? "ok" : "mid") : "ex" }; })
+      .concat(M.map(function (l) { return { s: l[0], t: l[1], l: l[2], f: 0, c: 0, cls: "miss" }; }));
+    var nTrue = G.true_observed_links.length;
+    $("sum").innerHTML = '<span class="ok"><b>' + R.true_found.length + ' of ' + nTrue + '</b> true links found reliably</span><span class="ex"><b>' + R.extra_stable.length + '</b> extra reliable links</span><span><b>' + n + '</b> windows used</span>';
+    // matrix
+    var rows = ORDER.filter(function (x) { return items.some(function (i) { return i.s === x; }); }), cols = ORDER.filter(function (x) { return items.some(function (i) { return i.t === x; }); });
+    var h = '<table class="mx"><thead><tr><th></th>' + cols.map(function (c) { return "<th>" + NAMES[c] + "</th>"; }).join("") + "</tr></thead><tbody>";
+    rows.forEach(function (r) {
+      h += '<tr><th class="r" scope="row">' + NAMES[r] + " →</th>";
+      cols.forEach(function (c) {
+        if (r === c) { h += '<td class="self"></td>'; return; }
+        var cell = items.filter(function (i) { return i.s === r && i.t === c; });
+        h += "<td>" + cell.map(function (i) { return '<span class="chip2 ' + i.cls + '" tabindex="0" data-k="' + key(i.s, i.t, i.l) + '">' + (i.cls === "miss" ? "missed" : "<b>" + i.c.toFixed(2) + "</b> · " + Math.round(i.f * 100) + "%") + "<br>" + lag(i.l) + "</span>"; }).join("") + "</td>";
+      });
+      h += "</tr>";
+    });
+    $("mx").innerHTML = h + "</tbody></table>";
+    // bars
+    var GR = [["True links, found", "ok", "ok"], ["True links, not reliable", "mid", "mid"], ["Extra links, not in the true graph", "ex", "ex"], ["True links, missed", "miss", "mid"]], b = "";
+    GR.forEach(function (g) {
+      var L = items.filter(function (i) { return i.cls === g[1]; }); if (!L.length) return;
+      b += '<h4 class="lh ' + g[2] + '">' + g[0] + '</h4><ul class="lrows">' + L.map(function (i) {
+        var w = Math.max(4, Math.min(100, Math.abs(i.c) / 0.6 * 100));
+        return '<li class="lrow ' + g[2] + '" tabindex="0" data-k="' + key(i.s, i.t, i.l) + '"><span class="ln">' + NAMES[i.s] + " → " + NAMES[i.t] + (i.l ? " <em>" + lag(i.l) + "</em>" : "") + '</span><span class="lb">' + (i.cls === "miss" ? "" : '<i style="width:' + w + "%;opacity:" + (0.35 + 0.65 * i.f).toFixed(2) + '"></i>') + '</span><span class="lv">' + (i.cls === "miss" ? "not found" : i.c.toFixed(2) + " · seen " + Math.round(i.f * 100) + "%") + "</span></li>";
+      }).join("") + "</ul>";
+    });
+    $("bars").innerHTML = b;
+    var root = document.querySelector(".lgrid");
+    root.querySelectorAll(".chip2,.lrow").forEach(function (x) {
+      function on() { root.classList.add("dimk"); root.querySelectorAll('[data-k="' + x.getAttribute("data-k") + '"]').forEach(function (y) { y.classList.add("hk"); }); }
+      function off() { root.classList.remove("dimk"); root.querySelectorAll(".hk").forEach(function (y) { y.classList.remove("hk"); }); }
+      x.addEventListener("mouseenter", on); x.addEventListener("focus", on); x.addEventListener("mouseleave", off); x.addEventListener("blur", off);
+    });
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

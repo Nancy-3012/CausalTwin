@@ -11,11 +11,43 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="bgfx" id="bgfx" aria-hidden="true">
+  <svg class="wind" viewBox="0 0 1440 900" preserveAspectRatio="none">
+    <path d="M-100 160 C 300 90, 600 250, 1000 150 S 1500 120, 1600 200"/>
+    <path d="M-100 330 C 250 280, 700 420, 1100 320 S 1500 300, 1600 360"/>
+    <path d="M-100 520 C 350 470, 650 600, 1050 500 S 1450 470, 1600 540"/>
+    <path d="M-100 690 C 300 640, 750 760, 1150 670 S 1500 650, 1600 710"/>
+    <path d="M-100 820 C 400 780, 800 880, 1200 800 S 1500 780, 1600 830"/>
+  </svg>
+  <div class="rotor-wrap" id="rotorwrap"><div class="rotor-tilt">
+    <svg class="rotor" viewBox="-200 -200 400 400">
+      <g fill="#1F8A83">
+        <path id="blade" d="M-9 -14 C -16 -60, -12 -130, -3 -190 L 3 -190 C 8 -130, 10 -60, 9 -14 Z"/>
+        <use href="#blade" transform="rotate(120)"/>
+        <use href="#blade" transform="rotate(240)"/>
+        <circle r="20"/>
+      </g>
+      <circle r="8" fill="#F2F5F4"/>
+    </svg>
+  </div></div>
+  <div class="rotor-wrap far"><div class="rotor-tilt">
+    <svg class="rotor" viewBox="-200 -200 400 400">
+      <g fill="#1F8A83">
+        <path id="blade2" d="M-9 -14 C -16 -60, -12 -130, -3 -190 L 3 -190 C 8 -130, 10 -60, 9 -14 Z"/>
+        <use href="#blade2" transform="rotate(120)"/>
+        <use href="#blade2" transform="rotate(240)"/>
+        <circle r="20"/>
+      </g>
+      <circle r="8" fill="#F2F5F4"/>
+    </svg>
+  </div></div>
+</div>
+
 <a class="skip" href="#console">Skip to the demo</a>
 <header class="top">
   <div class="top-in">
     <span class="mark"><i class="logo" aria-hidden="true"></i>Causal Twin</span>
-    <nav aria-label="Sections"><a href="#stage">Demo</a><a href="#graph">Why</a><a href="#scoreboard">Results</a><a href="#limits">Limits</a></nav>
+    <nav aria-label="Sections"><a href="#stage">Demo</a><a href="#graph">Why</a><a href="#scoreboard">Results</a><a href="#refuse">Refuses</a><a href="#limits">Limits</a><a href="#faq">FAQ</a><a href="about.html">About</a></nav>
     <a class="navcta" href="#try">Try your own</a>
   </div>
 </header>
@@ -26,6 +58,8 @@
     <p class="chip">Causal digital twin · wind turbine gearbox oil</p>
     <h1 id="h1">Will cutting power actually cool the gearbox?</h1>
     <p class="lede">It predicts what each cut would really do, picks the smallest safe one, and refuses to recommend anything when the evidence is too thin.</p>
+    <p class="why">Operators cut power when oil nears its limit. A cut helps only if power really drives oil temperature, and a healthy cooler can hide that link. This twin tests each cut first, and abstains when the evidence is thin.</p>
+    <p class="not">Not a rule of thumb. Not a forecast alone. A causal twin that predicts the effect of each cut before you make it.</p>
     <div class="cta-row"><a class="cta" href="#stage">See the demo</a><a class="cta-link" href="#try">Try your own situation</a></div>
     <div class="trio" id="trio" aria-label="Headline results"></div>
     <p class="trio-note" id="trio-note"></p>
@@ -55,6 +89,7 @@
           <div class="marks" id="marks" aria-hidden="true"></div>
         </div>
         <p class="hint" id="derate-hint"></p>
+        <p class="disagree">When the correlation model recommends nothing and the twin recommends a cut, that is not noise. It is the causal model seeing an effect that correlation cannot.</p>
         <div class="actions">
           <button type="button" class="btn" id="verify" aria-pressed="false">Check against the simulator</button>
           <span class="verify-out" id="verify-out" aria-live="polite"></span>
@@ -63,6 +98,26 @@
     </div>
 
     <aside class="verdict" id="verdict" aria-live="polite" aria-label="The twin's decision"></aside>
+  </div>
+</section>
+
+<section id="refuse" class="band" aria-labelledby="h-refuse">
+  <div class="band-in">
+    <h2 id="h-refuse">It refuses when the evidence is thin</h2>
+    <p class="sub">Refusing is a designed behaviour of the engine, not a failure.</p>
+    <div class="cards3">
+      <div class="card"><h3>Data is incomplete</h3><p>It needs 433 readings (three days) of oil, power and ambient. With fewer, it declines.</p></div>
+      <div class="card"><h3>Situation is outside the tested range</h3><p>Tested near the limit: oil about 53 to 56.5 &deg;C, ambient 20 &deg;C or more. Elsewhere it declines.</p></div>
+      <div class="card"><h3>Explanations do not agree</h3><p>If fewer than 80% of plausible explanations agree a cut is safe, it abstains: 16.5% of simulated moments.</p></div>
+    </div>
+    <h2 id="h-pipe" style="margin-top:2.4rem">How it decides</h2>
+    <ol class="pipe" aria-label="Decision steps">
+      <li>Forecast oil temperature, 6 hours ahead</li>
+      <li>Test each cut from 0 to 30%</li>
+      <li>Check that at least 80% of explanations agree</li>
+      <li>Recommend the smallest safe cut, or abstain</li>
+    </ol>
+    <p class="note">Deterministic code. No language model makes the decision.</p>
   </div>
 </section>
 
@@ -81,9 +136,9 @@
         <div class="field"><label for="f-amb">Ambient temperature <output id="o-amb" for="f-amb"></output></label><input type="range" id="f-amb" min="10" max="40" step="1" value="31"></div>
         <div class="field"><label for="f-pow">Power now, share of rated <output id="o-pow" for="f-pow"></output></label><input type="range" id="f-pow" min="20" max="100" step="1" value="89"></div>
         <div class="field"><label for="f-cool">Cooler health <output id="o-cool" for="f-cool"></output></label><input type="range" id="f-cool" min="50" max="100" step="1" value="86"></div>
-        <div class="field"><label for="f-out">Power over the next 6 hours</label><select id="f-out"><option value="steady">Stays the same</option><option value="rising">Rises</option><option value="falling">Falls</option></select></div>
+        <div class="field"><label for="f-seed" title="Same number, same simulated weather day">Weather variation <output id="o-seed" for="f-seed"></output></label><input type="range" id="f-seed" min="0" max="999" step="1" value="118"></div>
         <div class="field"><label for="f-hour">Hour of the day</label><select id="f-hour"></select></div>
-        <div class="field"><label for="f-seed">Weather variation <output id="o-seed" for="f-seed"></output></label><input type="range" id="f-seed" min="0" max="999" step="1" value="118"></div>
+        <div class="field"><label for="f-out">Power over the next 6 hours</label><select id="f-out"><option value="steady">Stays the same</option><option value="rising">Rises</option><option value="falling">Falls</option></select></div>
       </div>
       <div class="actions"><button type="button" class="btn" id="go-build">Analyse this situation</button><button type="button" class="btn ghost" id="go-random">Another random day</button></div>
     </div>
@@ -148,6 +203,13 @@
 <section id="limits" class="band" aria-labelledby="h-limits">
   <div class="band-in">
     <h2 id="h-limits">What this does not show</h2>
+    <div class="tablewrap"><table class="rs"><thead><tr><th>Real</th><th>Simulated or assumed</th></tr></thead><tbody>
+      <tr><td>The decision engine, running live</td><td>Every effect of a power cut (no real cuts exist in the data)</td></tr>
+      <tr><td>Temperature forecast checked on 5 unseen real turbines (Wind Farm A)</td><td>The 200-run evaluation and its answer key</td></tr>
+      <tr><td>Analysis of your own pasted readings</td><td>The 57 &deg;C limit, 10% risk target and 30% cut cap</td></tr>
+      <tr><td>About 0.5 to 0.6 seconds per answer on the live site</td><td>The cooler's hidden capacity and the causal graph</td></tr>
+    </tbody></table></div>
+    <h3 class="mt">Limits</h3>
     <ul class="limits">
       <li>Nothing here proves a power cut cools a real turbine. The real datasets contain no derating, and effects are measured in a simulator the twin was calibrated on.</li>
       <li>About <span id="ineff">4 in 10</span> of the cuts the twin recommends are ineffective: peak oil falls by less than 0.3 &deg;C. Even so, where a cut could prevent an alarm, the twin acts and prevents it in <span id="effprev">about half</span> of those moments.</li>
@@ -164,6 +226,18 @@
     </ul></details>
   </div>
 </section>
+
+<section id="faq" class="band alt" aria-labelledby="h-faq">
+  <div class="band-in">
+    <h2 id="h-faq">Questions judges ask</h2>
+    <details class="more"><summary>Why not just use a rule of thumb?</summary><p>A threshold rule reacts at the limit and cannot say what a cut will do. The twin predicts the effect of each cut size first. We did not test a plain-rule baseline, and say so under Limits.</p></details>
+    <details class="more"><summary>Why does it sometimes say "too uncertain to act"?</summary><p>It abstains when the data is incomplete, the situation is outside the tested range, or fewer than 80% of plausible explanations agree.</p></details>
+    <details class="more"><summary>Is it tested on real turbines?</summary><p>Partly. The temperature forecast was checked on five unseen real turbines. The effect of a cut was checked only in a simulator, because no real power-cut data exists.</p></details>
+    <details class="more"><summary>What data does it need?</summary><p>Three days of oil temperature, power and ambient temperature, 433 readings.</p></details>
+    <details class="more"><summary>Does it connect to a turbine controller?</summary><p>No. It is offline analysis only.</p></details>
+    <details class="more"><summary>How is it different from a monitoring dashboard?</summary><p>A dashboard shows what is happening. This tests what a cut would change, and reports its energy cost and its uncertainty.</p></details>
+  </div>
+</section>
 </main>
 
 <footer class="foot">
@@ -176,5 +250,11 @@
 <script src="data/demo_data.js"></script>
 <script src="data/graph_data.js"></script>
 <script src="app.js"></script>
+<script>
+(function(){var b=document.getElementById('bgfx'),w=document.getElementById('rotorwrap');if(!b)return;
+document.addEventListener('visibilitychange',function(){b.classList.toggle('paused',document.hidden)});
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var t=0;
+addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;w.style.transform='translateY('+(-Math.min(scrollY,900)*0.18)+'px)'})},{passive:true});})();
+</script>
 </body>
 </html>

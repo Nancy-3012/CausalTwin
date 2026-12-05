@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About CausalTwin: how it answers the SNH'26 AI brief</title>
+<meta name="description" content="How CausalTwin maps to each SNH'26 judging criterion, with the evidence for each and what is real versus simulated.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+.ab{max-width:1040px;margin:0 auto;padding:7rem 1.4rem 3rem}
+.ab h1{margin:0 0 1.1rem;max-width:14em;text-align:left}
+.ab .lede{margin:0 0 2.2rem;max-width:44rem;text-align:left}
+.ab h2{margin-top:3rem}
+.ab .card .w{font-size:.8rem;color:var(--teal-ink);font-weight:700;margin:0 0 .3rem}
+.ab .card.dark{background:var(--ink);border-color:var(--ink)}
+.ab .card.dark h3,.ab .card.dark .w{color:#fff}.ab .card.dark p{color:#c9d6d4}
+.ab .cards3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.ab .back{display:inline-block;margin-top:2rem;font-weight:600}
+.pw-wrap{overflow-x:auto;margin-top:1rem;border:1.5px solid var(--rule);border-radius:10px;background:#fff}
+table.pw{border-collapse:collapse;width:100%;min-width:820px;font-size:.92rem}
+table.pw th,table.pw td{text-align:left;vertical-align:top;padding:.65rem .8rem;border-bottom:1px solid var(--rule)}
+table.pw th{color:var(--muted);font-weight:600;font-size:.82rem}
+table.pw td{color:var(--muted)}table.pw td:first-child{color:var(--ink);font-weight:600}
+table.pw td.y{color:var(--teal-ink);font-weight:700}
+table.pw tr.us td{background:var(--teal-soft);color:var(--ink)}table.pw tr.us td.y{color:var(--teal-ink)}
+table.pw tr:last-child td{border-bottom:0}
+</style>
+</head>
+<body>
+<div class="bgfx" id="bgfx" aria-hidden="true">
+  <svg class="wind" viewBox="0 0 1440 900" preserveAspectRatio="none">
+    <path d="M-100 160 C 300 90, 600 250, 1000 150 S 1500 120, 1600 200"/>
+    <path d="M-100 330 C 250 280, 700 420, 1100 320 S 1500 300, 1600 360"/>
+    <path d="M-100 520 C 350 470, 650 600, 1050 500 S 1450 470, 1600 540"/>
+    <path d="M-100 690 C 300 640, 750 760, 1150 670 S 1500 650, 1600 710"/>
+    <path d="M-100 820 C 400 780, 800 880, 1200 800 S 1500 780, 1600 830"/>
+  </svg>
+  <div class="rotor-wrap" id="rotorwrap"><div class="rotor-tilt">
+    <svg class="rotor" viewBox="-200 -200 400 400">
+      <g fill="#1F8A83">
+        <path id="blade" d="M-9 -14 C -16 -60, -12 -130, -3 -190 L 3 -190 C 8 -130, 10 -60, 9 -14 Z"/>
+        <use href="#blade" transform="rotate(120)"/>
+        <use href="#blade" transform="rotate(240)"/>
+        <circle r="20"/>
+      </g>
+      <circle r="8" fill="#F2F5F4"/>
+    </svg>
+  </div></div>
+  <div class="rotor-wrap far"><div class="rotor-tilt">
+    <svg class="rotor" viewBox="-200 -200 400 400">
+      <g fill="#1F8A83">
+        <path id="blade2" d="M-9 -14 C -16 -60, -12 -130, -3 -190 L 3 -190 C 8 -130, 10 -60, 9 -14 Z"/>
+        <use href="#blade2" transform="rotate(120)"/>
+        <use href="#blade2" transform="rotate(240)"/>
+        <circle r="20"/>
+      </g>
+      <circle r="8" fill="#F2F5F4"/>
+    </svg>
+  </div></div>
+</div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="index.html" style="text-decoration:none;color:inherit"><i class="logo" aria-hidden="true"></i>Causal Twin</a>
+    <nav aria-label="Sections"><a href="#fit">Brief fit</a><a href="#how">Architecture</a><a href="#rule">Design rule</a><a href="#prior">Prior work</a><a href="#status">Status</a></nav>
+    <a class="navcta" href="index.html#stage">Open the demo</a>
+  </div>
+</header>
+<main class="ab">
+  <p class="chip">SpectoV National Hackathon SNH'26 · AI track · SNH-AI-01</p>
+  <h1>A causal twin that tests the cut first.</h1>
+  <p class="lede">The brief is judged on six things. This page says what CausalTwin does for each one, where to see the evidence, and what is still simulated.</p>
+
+  <section id="fit" aria-labelledby="fit-h">
+    <h2 id="fit-h">How it answers each criterion</h2>
+    <div class="cards3">
+      <div class="card"><p class="w">Technical · 25</p><h3>Causal structure, not correlation</h3>
+        <p>It finds which signals drive gearbox oil temperature, forecasts 6 hours ahead, and checks the forecast on 5 real held-out turbines: 2.4 °C average error against 4.5 °C for persistence. 74 automated tests.</p></div>
+      <div class="card"><p class="w">Innovation · 20</p><h3>It abstains</h3>
+        <p>Most tools always answer. This one tests every cut from 0 to 30% and declines when the data is thin, outside the tested range, or its explanations disagree. It abstains on 16.5% of simulated moments.</p></div>
+      <div class="card"><p class="w">Impact · 20</p><h3>Fewer wasted cuts</h3>
+        <p>In 200 simulated runs, 14.2% of moments still overheat with the twin, against 24.3% with no action. It uses 65% less energy than a twin that always cuts. Simulated, because no real power-cut data exists.</p></div>
+      <div class="card"><p class="w">UX · 15</p><h3>Try it in seconds</h3>
+        <p>Pick a moment, drag the cut, and see the forecast and the reasons. Or build a situation with sliders, or paste your own readings. No sign-up.</p></div>
+      <div class="card"><p class="w">Feasibility · 10</p><h3>Runs live today</h3>
+        <p>The deployed site answers in about 0.5 to 0.6 seconds. The engine takes about 0.3 seconds. Live analysis needs 433 readings (three days). Offline only: it never talks to a turbine controller.</p></div>
+      <div class="card dark"><p class="w">Presentation · 10</p><h3>Every number has a file</h3>
+        <p>Results on the main page are read from files the repository's scripts produce. Limits are stated next to the claims. Registration ID SNH-MRL7SW8W, Project ID SNH-AI-01.</p></div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <h2 id="how-h">How it decides</h2>
+    <ol class="pipe">
+      <li>Forecast oil temperature, 6 hours ahead</li>
+      <li>Test each cut from 0 to 30%</li>
+      <li>Check that at least 80% of explanations agree</li>
+      <li>Recommend the smallest safe cut, or abstain</li>
+    </ol>
+    <p class="hint">Deterministic code. No language model makes the decision.</p>
+  </section>
+
+  <section id="rule" aria-labelledby="rule-h">
+    <h2 id="rule-h">The design rule: the safety gate is fixed code</h2>
+    <p class="lede">A cut is recommended only if the alarm risk after it is at most 10% and at least 80% of plausible explanations agree. Those two numbers are set in code and are not learned or changed at run time. They are assumptions: the real alarm limit is not in the data.</p>
+  </section>
+
+  <section id="prior" aria-labelledby="prior-h">
+    <h2 id="prior-h">Each piece exists somewhere. We did not find them joined.</h2>
+    <p class="lede">We read the abstracts and patent summaries of the works below, not their full texts. "Not stated" means not in what we read. This is a claim about our search, not a claim to be first.</p>
+    <div class="pw-wrap"><table class="pw">
+      <thead><tr><th>Work</th><th>Gearbox oil temperature model</th><th>Effect of a power cut tested</th><th>Causal structure</th><th>Recommends a cut size</th><th>Abstains when evidence is thin</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://repository.tudelft.nl/record/uuid:93231e62-5c4b-4741-ad1b-7697bd4be7a9">Ampatzis, TU Delft thesis, 2023</a></td><td class="y">Yes, physics-based</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+        <tr><td><a href="https://doi.org/10.3390/machines12030175">Cui et al., Machines, 2024</a></td><td class="y">Yes, thermal network</td><td>No, tests oil spray settings</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+        <tr><td><a href="https://arxiv.org/pdf/1906.12329v1.pdf">Felgueira et al., 2019</a></td><td>Temperatures modelled for fault detection</td><td>Not stated</td><td>Partly, features chosen by domain knowledge</td><td>No</td><td>Not stated</td></tr>
+        <tr><td><a href="https://www.cambridge.org/core/product/42741BAAF382A341D1519CF4F1F4CFA2/core-reader">Granger causality for wind speed, Environmental Data Science</a></td><td>No, wind speed</td><td>Not stated</td><td class="y">Yes, for wind speed</td><td>Not stated</td><td>Not stated</td></tr>
+        <tr><td><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8569904">Patent US 8,569,904</a></td><td>Not stated</td><td>Checks after the cut</td><td>Not stated</td><td>Rule: steps output from 100% to 90%</td><td>Not stated</td></tr>
+        <tr><td><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8577509">Patent US 8,577,509</a></td><td>Not stated</td><td>Partly, remaining lifetime after de-rating</td><td>Not stated</td><td class="y">Yes, de-rating percentages</td><td>Not stated</td></tr>
+        <tr class="us"><td>CausalTwin</td><td class="y">Yes, 6 hours ahead</td><td class="y">Yes, 0 to 30% cuts</td><td class="y">Yes, learned graph</td><td class="y">Yes, smallest safe cut</td><td class="y">Yes, 16.5% of simulated moments</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="status" aria-labelledby="status-h">
+    <h2 id="status-h">What is real and what is simulated</h2>
+    <table class="rs">
+      <thead><tr><th>Real</th><th>Simulated or assumed</th></tr></thead>
+      <tbody>
+        <tr><td>The decision engine, running live</td><td>Every effect of a power cut (no real cuts exist in the data)</td></tr>
+        <tr><td>Temperature forecast checked on 5 unseen real turbines (Wind Farm A)</td><td>The 200-run evaluation and its answer key</td></tr>
+        <tr><td>Analysis of your own pasted readings</td><td>The 10% risk target and the 30% cut cap</td></tr>
+        <tr><td>About 0.5 to 0.6 seconds per answer on the live site</td><td>The cooler's hidden capacity and the causal graph</td></tr>
+      </tbody>
+    </table>
+    <a class="back" href="index.html#limits">Read the full limits</a>
+  </section>
+</main>
+<footer class="foot"><div class="band-in"><p>Real data: CARE to Compare, Wind Farm A (EDP), CC BY-SA 4.0. Individual entry, built with AI assistance (Claude), as disclosed.</p></div></footer>
+<script>
+(function(){var b=document.getElementById('bgfx'),w=document.getElementById('rotorwrap');if(!b)return;
+document.addEventListener('visibilitychange',function(){b.classList.toggle('paused',document.hidden)});
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var t=0;
+addEventListener('scroll',function(){if(t)return;t=requestAnimationFrame(function(){t=0;w.style.transform='translateY('+(-Math.min(scrollY,900)*0.18)+'px)'})},{passive:true});})();
+</script>
+</body>
+</html>

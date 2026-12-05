@@ -422,6 +422,7 @@
       function addEdge(a, b, o) {
         var k = a + b, n = pairCount[k] = (pairCount[k] || 0) + 1, bend = (n - 1) * 38 * (n % 2 ? 1 : -1) + (o.bend || 0);
         var P = edgePath(a, b, bend), path = el("path", { d: P.d, class: "gedge", stroke: o.color, "stroke-width": o.w, "stroke-dasharray": o.dash || "none", "marker-end": "url(#ah-" + o.mk + ")", opacity: o.op || 1 }, svg);
+        if (o.key) path.setAttribute("data-k", o.key);
         if (o.label) labels.push([P.lx, P.ly - 3, o.label]);
       }
       // by-design links (known mechanics, not discovered)
@@ -432,9 +433,9 @@
       R.edges.forEach(function (e) {
         if (e.freq < 0.5) return; drawn++;
         var isTrue = e.true, col = isTrue ? "#145F5A" : "#C77D0A", w = 1.5 + 3.5 * Math.min(Math.abs(e.median_partial_corr), 1);
-        addEdge(e.source, e.target, { color: col, w: w, mk: isTrue ? "t" : "a", dash: e.stable ? "none" : "6 4", op: e.stable ? 1 : 0.7, label: Math.round(e.freq * 100) + "%" + (e.lag ? " (+" + e.lag * 10 + "m)" : "") });
+        addEdge(e.source, e.target, { key: e.source + "|" + e.target + "|" + e.lag, color: col, w: w, mk: isTrue ? "t" : "a", dash: e.stable ? "none" : "6 4", op: e.stable ? 1 : 0.7, label: Math.round(e.freq * 100) + "%" + (e.lag ? " (+" + e.lag * 10 + "m)" : "") });
       });
-      R.true_missed.forEach(function (l) { addEdge(l[0], l[1], { color: "#66767F", w: 1.8, dash: "2 5", mk: "g", label: "missed", bend: 14 }); });
+      R.true_missed.forEach(function (l) { addEdge(l[0], l[1], { key: l[0] + "|" + l[1] + "|" + l[2], color: "#66767F", w: 1.8, dash: "2 5", mk: "g", label: "missed", bend: 14 }); });
       Object.keys(POS).forEach(function (n) {
         var cls = "gnode" + (n === "cooler" ? " hidden" : "") + (n === "derate" ? " lever" : "") + (n === "oil" ? " target" : ""), g = el("g", { class: cls, transform: "translate(" + (POS[n][0] - W / 2) + "," + (POS[n][1] - H / 2) + ")" }, svg);
         el("rect", { width: W, height: H, rx: 8 }, g); el("text", { x: W / 2, y: SUB[n] ? 20 : 28 }, g, NAMES[n]); if (SUB[n]) el("text", { x: W / 2, y: 36, class: "sub" }, g, SUB[n]);
@@ -450,13 +451,13 @@
       html += '<p class="gwhy"><b>Why this matters for a power cut.</b> The twin asks whether changing power can lower the future gearbox temperature. It does not treat a correlation as proof that a cut will work: the recommendation comes from the forecast model and the simulator check, and this graph shows where the data support a power effect at all.</p>';
       html += '<p>Power into oil, the link a power cut relies on: ' + (po ? '<b>seen in ' + Math.round(po.freq * n) + ' of ' + n + ' windows</b>' + (po.stable ? ' (reliable)' : ' (not reliable)') : '<b>never seen</b>') + '.</p>';
       html += '<p>' + (sel.rg === "ALL" ? "" : "This regime covers about " + Math.round(R.regime_share_mean * 100) + "% of the readings" + (R.windows_skipped ? "; " + R.windows_skipped + " of " + (n + R.windows_skipped) + " windows had too few of them and were skipped" : "") + ". ") + 'Bearing temperature and generator speed move with the oil, but they are effects: changing them changes nothing. The only lever is the power cut.</p>';
-      html += '<details class="more"><summary>What the columns mean</summary><dl class="gdefs"><dt>Seen</dt><dd>The share of the 120-day windows in which the link was found. 100% means every window; below 80% is treated as not reliable.</dd><dt>Strength</dt><dd>How strongly the cause moves the effect once the other variables are accounted for (a partial correlation, from -1 to 1). 0 means no link; the sign shows the direction; values near 0.1 are weak.</dd><dt>In simulator\u2019s graph?</dt><dd>Whether the link is part of the cause-and-effect structure the simulator was built with. That is a check of the search method on simulated data. It does not prove the link holds on any real turbine.</dd></dl></details>';
-      html += '<table class="gtable"><caption class="sr">Links seen in at least half of the windows</caption><thead><tr><th>Link</th><th>When</th><th class="n">Seen</th><th class="n">Strength</th><th>In simulator\u2019s graph?</th></tr></thead><tbody>';
-      var shown = {};
-      R.edges.filter(function (e) { return e.freq >= 0.5; }).sort(function (x, y) { return y.freq - x.freq; }).forEach(function (e) { shown[e.source + "|" + e.target + "|" + e.lag] = 1; html += "<tr><td>" + NAMES[e.source] + " → " + NAMES[e.target] + "</td><td>" + lagTxt(e.lag) + '</td><td class="n">' + Math.round(e.freq * 100) + '%</td><td class="n">' + e.median_partial_corr.toFixed(2) + "</td><td>" + (e.true ? (e.stable ? '<span class="gy">true link, found</span>' : '<span class="gm">true link, not reliable</span>') : '<span class="gx">extra, not in true graph</span>') + "</td></tr>"; });
-      R.true_missed.forEach(function (l) { if (shown[l[0] + "|" + l[1] + "|" + l[2]]) return; html += "<tr><td>" + NAMES[l[0]] + " → " + NAMES[l[1]] + "</td><td>" + lagTxt(l[2]) + '</td><td class="n">not found</td><td class="n">–</td><td><span class="gm">true link, missed</span></td></tr>'; });
-      html += "</tbody></table><p class=\"note\">Links seen in fewer than half the windows are not listed here; the full list is in results/graph_stability.json.</p>";
+            html += '<p class="linkbtn"><a class="cta" href="links.html">See every link, visualised</a></p>';
       side.innerHTML = html;
+      Array.prototype.forEach.call(side.querySelectorAll(".lrow"), function (li) {
+        function on() { svg.classList.add("dim"); Array.prototype.forEach.call(svg.querySelectorAll("path.gedge"), function (p) { p.classList.toggle("hl", p.getAttribute("data-k") === li.getAttribute("data-k")); }); }
+        function off() { svg.classList.remove("dim"); Array.prototype.forEach.call(svg.querySelectorAll("path.hl"), function (p) { p.classList.remove("hl"); }); }
+        li.addEventListener("mouseenter", on); li.addEventListener("focus", on); li.addEventListener("mouseleave", off); li.addEventListener("blur", off);
+      });
     }
     draw();
     var H_ = G.hypotheses, hy = $("gside").parentNode.parentNode, note = h("div", { class: "ghyp" });
