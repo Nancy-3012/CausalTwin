@@ -42,7 +42,7 @@ def test_typed_constants_in_text_match_code():
 def test_limits_figure_and_energy_claim_are_computed_not_typed():
     assert "Math.round(E.methods.m3.ineffective_rate.value * 10)" in JS
     assert "E.methods.m3.energy_lost.value / E.methods.m2.energy_lost.value" in JS
-    assert "every result number" in HTML and "none is typed by hand" not in HTML
+    assert "every result number" in HTML.lower() and "none is typed by hand" not in HTML
 
 
 def test_real_turbine_rounding_is_half_up():

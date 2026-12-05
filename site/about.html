@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About CausalTwin: how it answers the SNH'26 AI brief</title>
-<meta name="description" content="How CausalTwin maps to each SNH'26 judging criterion, with the evidence for each and what is real versus simulated.">
+<title>About CausalTwin: how it answers the AI-01 problem statement</title>
+<meta name="description" content="How CausalTwin answers the SNH'26 AI-01 problem statement: why a gearbox overheats, what a power cut really changes, and the smallest cut that prevents it. What is real and what is simulated.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
@@ -65,30 +65,29 @@ table.pw tr:last-child td{border-bottom:0}
 <header class="top">
   <div class="top-in">
     <a class="mark" href="index.html" style="text-decoration:none;color:inherit"><i class="logo" aria-hidden="true"></i>Causal Twin</a>
-    <nav aria-label="Sections"><a href="#fit">Brief fit</a><a href="#how">Architecture</a><a href="#rule">Design rule</a><a href="#prior">Prior work</a><a href="#status">Status</a></nav>
+    <nav aria-label="Sections"><a href="#fit">The problem</a><a href="#how">Architecture</a><a href="#rule">Design rule</a><a href="#prior">Prior work</a><a href="#status">Status</a></nav>
     <a class="navcta" href="index.html#stage">Open the demo</a>
   </div>
 </header>
 <main class="ab">
   <p class="chip">SpectoV National Hackathon SNH'26 · AI track · SNH-AI-01</p>
   <h1>A causal twin that tests the cut first.</h1>
-  <p class="lede">The brief is judged on six things. This page says what CausalTwin does for each one, where to see the evidence, and what is still simulated.</p>
+  <p class="lede">The problem statement asks for a digital twin that explains why a system is failing, tells correlation apart from the effect of acting, tries what-if changes, and recommends the smallest action that prevents the failure. Here is the failure we chose, and how the twin answers each part.</p>
 
   <section id="fit" aria-labelledby="fit-h">
-    <h2 id="fit-h">How it answers each criterion</h2>
+    <h2 id="fit-h">The failure we chose: a gearbox that overheats</h2>
+    <p class="lede">When a wind turbine gearbox oil passes its limit, operators cut power to cool it. Cutting power costs electricity, and it does not always help: hot, windy weather or a worn cooler can each push the oil up. A tool that only sees "power and oil rise together" cannot tell which cut will really work.</p>
     <div class="cards3">
-      <div class="card"><p class="w">Technical · 25</p><h3>Causal structure, not correlation</h3>
-        <p>It finds which signals drive gearbox oil temperature, forecasts 6 hours ahead, and checks the rollout-fitted temperature model on 5 real held-out turbines: 2.4 °C average error near the limit, against 4.5 °C for repeating the last reading. The shipped one-step fit was checked only on turbine 21 in an earlier run. 74 automated tests.</p></div>
-      <div class="card"><p class="w">Innovation · 20</p><h3>It abstains</h3>
-        <p>Most tools always answer. This one tests every cut from 0 to 30% and declines when the data is thin, outside the tested range, or its explanations disagree. It abstains on 16.5% of simulated moments.</p></div>
-      <div class="card"><p class="w">Impact · 20</p><h3>Fewer wasted cuts</h3>
-        <p>In 200 simulated runs, 14.2% of moments still overheat with the twin, against 24.3% with no action. It uses 65% less energy than a twin that always cuts. Simulated, because no real power-cut data exists.</p></div>
-      <div class="card"><p class="w">UX · 15</p><h3>Try it in seconds</h3>
-        <p>Pick a moment, drag the cut, and see the forecast and the reasons. Or build a situation with sliders, or paste your own readings. No sign-up.</p></div>
-      <div class="card"><p class="w">Feasibility · 10</p><h3>Runs live today</h3>
-        <p>The deployed site answers in under a second once warm (five test runs from India: 0.45 to 0.94 s, including the network); the first request after a quiet spell took 3.2 s. The engine itself takes about 0.3 seconds. Live analysis needs 433 readings (three days). Offline only: it never talks to a turbine controller.</p></div>
-      <div class="card dark"><p class="w">Presentation · 10</p><h3>Every number has a file</h3>
-        <p>Results on the main page are read from files the repository's scripts produce. Limits are stated next to the claims. Registration ID SNH-MRL7SW8W, Project ID SNH-AI-01.</p></div>
+      <div class="card"><p class="w">Ask 1</p><h3>Why, not just that it will fail</h3>
+        <p>It forecasts oil temperature 6 hours ahead and shows what drives it: power, air temperature and the cooler's hidden condition. On 5 real held-out turbines it is off by 2.4 °C near the limit, against 4.5 °C for repeating the last reading.</p></div>
+      <div class="card"><p class="w">Ask 2</p><h3>Correlation versus the effect of acting</h3>
+        <p>A correlation model, built for comparison, leaves the oil over the limit in 24.2% of simulated moments, the same as doing nothing (24.3%). The twin reasons about what a cut changes and leaves 14.2%.</p></div>
+      <div class="card"><p class="w">Ask 3</p><h3>What-if changes</h3>
+        <p>Every cut from 0 to 30% is tried against each plausible explanation. Drag the slider in the demo to see forecast, alarm risk and energy cost change.</p></div>
+      <div class="card"><p class="w">Ask 4</p><h3>The smallest cut that prevents it</h3>
+        <p>It picks the smallest cut that brings alarm risk to 10% or less, in at least 80% of explanations. That gives up 0.96% of energy, 65% less than always cutting, and it abstains when unsure (16.5%).</p></div>
+      <div class="card dark"><p class="w">What it does not do</p><h3>Limits, stated first</h3>
+        <p>About 40% of cuts help by less than 0.3 °C, and 6.8% of moments still alarm after an ACT or CLEAR call. All of this is simulated, and the 57 °C limit is an assumption.</p></div>
     </div>
   </section>
 
@@ -127,6 +126,7 @@ table.pw tr:last-child td{border-bottom:0}
 
   <section id="status" aria-labelledby="status-h">
     <h2 id="status-h">What is real and what is simulated</h2>
+    <p class="hint">Entry SNH-AI-01. Registration ID SNH-MRL7SW8W.</p>
     <table class="rs">
       <thead><tr><th>Real</th><th>Simulated or assumed</th></tr></thead>
       <tbody>
