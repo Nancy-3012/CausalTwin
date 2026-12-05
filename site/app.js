@@ -415,7 +415,7 @@
       seg("gseg-rg", ["ALL", "MILD", "HOT_WINDY"].map(function (k) { return [k, RGN[k]]; }), "rg");
       var R = G.scenarios[sel.sc].regimes[sel.rg]; svg.innerHTML = "";
       svg.appendChild(el("title", { id: "graph-title" }, null, "Causal graph: " + SCN[sel.sc] + ", " + RGN[sel.rg]));
-      svg.appendChild(el("desc", { id: "graph-desc" }, null, "Links are listed in the table beside the picture."));
+      svg.appendChild(el("desc", { id: "graph-desc" }, null, "Links are listed on the page linked below the picture, See every link, visualised."));
       var defs = el("defs", {}, svg);
       [["t", "#145F5A"], ["a", "#C77D0A"], ["g", "#8794A0"]].forEach(function (m) { var mk = el("marker", { id: "ah-" + m[0], viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 11, markerHeight: 11, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs); el("path", { d: "M0,0 L10,5 L0,10 z", fill: m[1] }, mk); });
       var pairCount = {}, labels = [];

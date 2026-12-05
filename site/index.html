@@ -194,9 +194,9 @@
 <section id="real" class="band alt" aria-labelledby="h-real">
   <div class="band-in">
     <h2 id="h-real">Does the thermal model hold up on real turbines?</h2>
-    <p class="sub">Trained on four real turbines, tested on a fifth. Forecast error 6 hours ahead, in °C. <span class="badge real">Real SCADA data</span></p>
+    <p class="sub">Leave one turbine out: fitted on four real turbines and tested on the fifth, repeated for all five. Forecast error 6 hours ahead, in °C. <span class="badge real">Real SCADA data</span></p>
     <div id="real-body"></div>
-    <p class="note callout">Checks the temperature forecast only. These data hold no real derating, and a search of public Kelmarsh logs found none either (see the technical limitations under Limits).</p>
+    <p class="note callout">Checks the rollout-fitted temperature model only, not the one-step fit the engine ships. These data hold no real derating, and a search of public Kelmarsh logs found none either (see the technical limitations under Limits).</p>
   </div>
 </section>
 
@@ -205,7 +205,7 @@
     <h2 id="h-limits">What this does not show</h2>
     <div class="tablewrap"><table class="rs"><thead><tr><th>Real</th><th>Simulated or assumed</th></tr></thead><tbody>
       <tr><td>The decision engine, running live</td><td>Every effect of a power cut (no real cuts exist in the data)</td></tr>
-      <tr><td>Temperature forecast checked on 5 unseen real turbines (Wind Farm A)</td><td>The 200-run evaluation and its answer key</td></tr>
+      <tr><td>Rollout-fitted temperature model checked on 5 held-out real turbines (Wind Farm A)</td><td>The 200-run evaluation and its answer key</td></tr>
       <tr><td>Analysis of your own pasted readings</td><td>The 57 &deg;C limit, 10% risk target and 30% cut cap</td></tr>
       <tr><td>About 0.5 to 0.6 seconds per answer on the live site</td><td>The cooler's hidden capacity and the causal graph</td></tr>
     </tbody></table></div>
@@ -232,7 +232,7 @@
     <h2 id="h-faq">Questions judges ask</h2>
     <details class="more"><summary>Why not just use a rule of thumb?</summary><p>A threshold rule reacts at the limit and cannot say what a cut will do. The twin predicts the effect of each cut size first. We did not test a plain-rule baseline, and say so under Limits.</p></details>
     <details class="more"><summary>Why does it sometimes say "too uncertain to act"?</summary><p>It abstains when the data is incomplete, the situation is outside the tested range, or fewer than 80% of plausible explanations agree.</p></details>
-    <details class="more"><summary>Is it tested on real turbines?</summary><p>Partly. The temperature forecast was checked on five unseen real turbines. The effect of a cut was checked only in a simulator, because no real power-cut data exists.</p></details>
+    <details class="more"><summary>Is it tested on real turbines?</summary><p>Partly. The rollout-fitted temperature model was checked on five held-out real turbines, fitting on four and testing on the fifth each time. The tested model is the rollout-fitted thermal model. The one-step fit that the engine ships was checked only on turbine 21 in an earlier run (3.4 °C against 5.1 °C for repeating the last reading). The effect of a cut was checked only in a simulator, because no real power-cut data exists.</p></details>
     <details class="more"><summary>What data does it need?</summary><p>Three days of oil temperature, power and ambient temperature, 433 readings.</p></details>
     <details class="more"><summary>Does it connect to a turbine controller?</summary><p>No. It is offline analysis only.</p></details>
     <details class="more"><summary>How is it different from a monitoring dashboard?</summary><p>A dashboard shows what is happening. This tests what a cut would change, and reports its energy cost and its uncertainty.</p></details>

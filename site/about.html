@@ -78,7 +78,7 @@ table.pw tr:last-child td{border-bottom:0}
     <h2 id="fit-h">How it answers each criterion</h2>
     <div class="cards3">
       <div class="card"><p class="w">Technical · 25</p><h3>Causal structure, not correlation</h3>
-        <p>It finds which signals drive gearbox oil temperature, forecasts 6 hours ahead, and checks the forecast on 5 real held-out turbines: 2.4 °C average error against 4.5 °C for persistence. 74 automated tests.</p></div>
+        <p>It finds which signals drive gearbox oil temperature, forecasts 6 hours ahead, and checks the rollout-fitted temperature model on 5 real held-out turbines: 2.4 °C average error near the limit, against 4.5 °C for repeating the last reading. The shipped one-step fit was checked only on turbine 21 in an earlier run. 74 automated tests.</p></div>
       <div class="card"><p class="w">Innovation · 20</p><h3>It abstains</h3>
         <p>Most tools always answer. This one tests every cut from 0 to 30% and declines when the data is thin, outside the tested range, or its explanations disagree. It abstains on 16.5% of simulated moments.</p></div>
       <div class="card"><p class="w">Impact · 20</p><h3>Fewer wasted cuts</h3>
@@ -131,7 +131,7 @@ table.pw tr:last-child td{border-bottom:0}
       <thead><tr><th>Real</th><th>Simulated or assumed</th></tr></thead>
       <tbody>
         <tr><td>The decision engine, running live</td><td>Every effect of a power cut (no real cuts exist in the data)</td></tr>
-        <tr><td>Temperature forecast checked on 5 unseen real turbines (Wind Farm A)</td><td>The 200-run evaluation and its answer key</td></tr>
+        <tr><td>Rollout-fitted temperature model checked on 5 held-out real turbines (Wind Farm A)</td><td>The 200-run evaluation and its answer key</td></tr>
         <tr><td>Analysis of your own pasted readings</td><td>The 10% risk target and the 30% cut cap</td></tr>
         <tr><td>About 0.5 to 0.6 seconds per answer on the live site</td><td>The cooler's hidden capacity and the causal graph</td></tr>
       </tbody>
