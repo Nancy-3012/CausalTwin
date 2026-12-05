@@ -314,7 +314,7 @@
     var none = E.reference_no_action_alarm_rate[0], g = E.methods.m3, al = E.methods.m2;
     var save = Math.round((1 - g.energy_lost.value / al.energy_lost.value) * 100);
     [["With no action", p(none), "of moments end up over the oil limit.", ""],
-     ["With the twin", p(g.overheating_remaining.value), "still do. It acts only when sure, and abstains " + p(g.abstain_rate.value) + " of the time.", ""],
+     ["With the twin", p(g.overheating_remaining.value), "still do. It acts only when sure, and abstains " + pct(g.abstain_rate.value, 1) + " of the time.", ""],
      ["Energy given up", save + "% less", "than a twin that always cuts power.", "hl"]].forEach(function (c) {
       var d = h("div", { class: "tcard " + c[3] }); d.appendChild(h("div", { class: "tl" }, c[0])); d.appendChild(h("div", { class: "tn" }, c[1])); d.appendChild(h("p", { class: "td" }, c[2])); t.appendChild(d);
     });

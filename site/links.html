@@ -20,9 +20,10 @@
 .sum span{background:#fff;border:1.5px solid var(--rule);border-radius:999px;padding:.35rem .9rem;font-size:.92rem}
 .sum b{font-weight:800}.sum .ok b{color:var(--teal-ink)}.sum .ex b{color:#8A5300}
 .lgrid{display:grid;grid-template-columns:1fr;gap:1.4rem}
-#bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:.2rem 2rem}
+#bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:.2rem 2rem}
 #bars .lh{grid-column:1/-1}
-#bars ul{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 2rem}
+#bars ul{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 2rem}
+.lgrid>*{min-width:0}
 .pane{background:#fff;border:1.5px solid var(--rule);border-radius:12px;padding:1.1rem 1.2rem}
 .pane h2{font-size:1.15rem;margin:0 0 .2rem}.pane .sub{color:var(--muted);font-size:.88rem;margin:0 0 .9rem}
 table.mx{border-collapse:separate;border-spacing:6px;width:100%}
