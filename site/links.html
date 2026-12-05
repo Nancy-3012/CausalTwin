@@ -60,6 +60,15 @@ table.mx td.self{background:transparent}
     <div><label>Cooler</label><span class="seg" id="seg-sc"></span></div>
     <div><label>Weather</label><span class="seg" id="seg-rg"></span></div>
   </div>
+  <div class="chipkey"><h2>How to read a chip</h2>
+    <p style="margin:0;color:var(--muted)">Example chip: <b>0.53 &middot; 100% &middot; same time</b>, in the row "Wind" and the column "Power" (view: Worn cooler, All weather).</p>
+    <ul>
+      <li><b>Row and column:</b> the row is the cause, the column is the effect. So this chip says wind drives power.</li>
+      <li><b>0.53 is the strength.</b> It runs from -1 to 1. Zero means no link, close to 1 means a strong link, and values near 0.1 are weak. A minus sign means the effect goes down when the cause goes up.</li>
+      <li><b>100% is how often it was seen.</b> We searched 20 separate 120-day windows of data. 100% means the link appeared in all 20. Below 80% is not reliable.</li>
+      <li><b>"Same time" or "+10 min"</b> is the delay. Same time means within the same 10-minute reading. +10 min means the effect shows up one reading later.</li>
+    </ul>
+    <p style="margin:.6rem 0 0;color:var(--muted)">The three boxes below: "true links" are the links the simulator was built with, so we know the right answer. We count how many of them the search found. "Extra" links are ones it found that are not in the true graph.</p></div>
   <div class="sum" id="sum"></div>
   <div class="lgrid">
     <section class="pane" aria-labelledby="mx-h">

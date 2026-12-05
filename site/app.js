@@ -209,6 +209,7 @@
 
   /* ---------- scoreboard ---------- */
   var NAMES = { m1: "Correlation model", m2: "Causal, always acts", m3: "The twin (causal + gate)" };
+  var DESC = { m1: "Copies past patterns. The usual approach.", m2: "Knows what a cut does, but cuts whenever it can.", m3: "Knows what a cut does, and acts only when its explanations agree." };
   function bar(svgW, rows, max, unit, ref) {
     var rh = 30, w = svgW, hgt = rows.length * rh + 2, s = el("svg", { viewBox: "0 0 " + w + " " + hgt, role: "img", "aria-label": "Bar chart" });
     var X = function (v) { return 4 + v / max * (w - 70); };
@@ -223,27 +224,31 @@
   function renderScore(which) {
     var E = which === "v2" ? D.evaluation_v2 : which === "rep" ? D.evaluation_rep : D.evaluation_v1, body = $("score-body"); body.innerHTML = "";
     var NOTE = { v1: "Pre-registered: thresholds, methods and hypotheses were committed before the runs. Seeds 1000 to 1039.", rep: "The same engine on fresh seeds 2000 to 2039. Chosen after seeing the alternative fit below, so exploratory, not pre-registered. It reproduces Evaluation 1 closely.", v2: "Pre-registered. A second model fit (trained on 6-hour forecast errors) predicts real turbine temperatures better, yet made the decisions worse here: it abstains twice as often and cuts power wrongly in healthy-cooler runs. The product does not use it." };
-    var Em = E.methods; $("score-sub").textContent = "The twin acts less, gives up " + Math.round((1 - Em.m3.energy_lost.value / Em.m2.energy_lost.value) * 100) + "% less energy than a twin that always cuts, and still avoids " + Math.round(Em.m3.overheating_avoided.value * 100) + "% of alarms (always cutting avoids " + Math.round(Em.m2.overheating_avoided.value * 100) + "%). Its cuts are not clearly more effective one by one (" + Math.round(Em.m3.ineffective_rate.value * 100) + "% ineffective against " + Math.round(Em.m2.ineffective_rate.value * 100) + "%); the gain is in energy and selectivity. " + E.n_runs + " runs, " + E.n_moments.toLocaleString() + " decision moments with oil near the limit, all simulated. " + NOTE[which] + " Bars show the share of moments that still overheat, with 95% intervals.";
+    var Em = E.methods, saveE = Math.round((1 - Em.m3.energy_lost.value / Em.m2.energy_lost.value) * 100), okTwin = Math.round((1 - Em.m3.overheating_remaining.value) * 100), okNone = Math.round((1 - E.reference_no_action_alarm_rate[0]) * 100);
+    $("score-sub").innerHTML = '<span class="howto" style="display:block"><b>How to read this section</b><br>' +
+      'A <b>moment</b> is one situation where the gearbox oil is close to its limit. We replayed ' + E.n_moments.toLocaleString("en-US") + ' of them (' + E.n_runs + ' simulated runs) in a simulator, where we know what really happens. In each moment a method can cut power or leave things alone.' +
+      '<span class="keyline"><span><b>' + okTwin + '%</b> of moments stay under the limit with the twin (' + okNone + '% with no action).</span><span><b>' + saveE + '% less</b> electricity lost than a method that always cuts power.</span></span>' +
+      '<span style="display:block;margin-top:.6rem">Its cuts are not individually more effective (' + Math.round(Em.m3.ineffective_rate.value * 100) + '% barely help, against ' + Math.round(Em.m2.ineffective_rate.value * 100) + '%). The gain is in choosing when to act. ' + NOTE[which] + '</span></span>';
     var grid = h("div", { class: "scoregrid" });
-    var a = h("div"); a.appendChild(h("h3", {}, "Moments that still overheat (lower is better)"));
+    var a = h("div"); a.appendChild(h("h3", {}, "How often the oil still goes over the limit (lower is better)"));
     var rowsA = [{ v: E.reference_no_action_alarm_rate[0] * 100, ci: E.reference_no_action_alarm_rate[1].map(function (x) { return x * 100; }), color: "#9AA7B2" }];
     ["m1", "m2", "m3"].forEach(function (k) { var o = E.methods[k].overheating_remaining; rowsA.push({ v: o.value * 100, ci: o.ci95.map(function (x) { return x * 100; }), color: k === "m3" ? "#1F8A83" : k === "m2" ? "#6FB5AF" : "#C9D2D8" }); });
     var labelsA = ["No action", NAMES.m1, NAMES.m2, NAMES.m3];
     var wrapA = h("div", { class: "bars" });
     rowsA.forEach(function (r, i) { wrapA.appendChild(h("div", { class: "lbl" }, labelsA[i])); var d = h("div"); d.appendChild(bar(300, [r], 30, "%")); wrapA.appendChild(d); });
-    a.appendChild(wrapA);
-    var b = h("div"); b.appendChild(h("h3", {}, "Energy given up (lower is better)"));
+    a.appendChild(wrapA); a.appendChild(h("p", { class: "note barnote" }, "Read a bar as: out of 100 moments, how many end with oil over the limit. The thin line is the 95% interval: the range the true value probably lies in."));
+    var b = h("div"); b.appendChild(h("h3", {}, "How much electricity is lost by cutting power (lower is better)"));
     var wrapB = h("div", { class: "bars" });
     ["m1", "m2", "m3"].forEach(function (k) { var o = E.methods[k].energy_lost; wrapB.appendChild(h("div", { class: "lbl" }, NAMES[k])); var d = h("div"); d.appendChild(bar(300, [{ v: o.value * 100, ci: o.ci95.map(function (x) { return x * 100; }), color: k === "m3" ? "#1F8A83" : k === "m2" ? "#6FB5AF" : "#C9D2D8" }], 4, "%")); wrapB.appendChild(d); });
     b.appendChild(wrapB); b.appendChild(h("p", { class: "note barnote" }, "The twin gives up " + pct(E.methods.m3.energy_lost.value, 1) + " against " + pct(E.methods.m2.energy_lost.value, 1) + " for always cutting: " + Math.round((1 - E.methods.m3.energy_lost.value / E.methods.m2.energy_lost.value) * 100) + "% less.")); grid.appendChild(a); grid.appendChild(b); body.appendChild(grid);
     Array.prototype.forEach.call(grid.querySelectorAll(".bars > div"), function (dv) { var l = dv.previousElementSibling, sv = dv.querySelector("svg"), tx = dv.querySelector("text"); if (l && sv && tx) sv.setAttribute("aria-label", l.textContent + ": " + tx.textContent); });
-    var T = '<div class="tablewrap" style="margin-top:2rem;max-width:64rem"><table><thead><tr><th>Method</th><th>Alarms avoided</th><th>Acts in</th><th>Cuts that are ineffective</th><th>Abstains in</th></tr></thead><tbody>';
-    ["m1", "m2", "m3"].forEach(function (k) { var o = E.methods[k]; T += '<tr' + (k === "m3" ? ' class="pick"' : "") + '><td>' + NAMES[k] + '</td><td>' + pct(o.overheating_avoided.value, 1) + '</td><td>' + pct(o.action_rate.value) + ' of moments</td><td>' + pct(o.ineffective_rate.value) + '</td><td>' + pct(o.abstain_rate.value) + '</td></tr>'; });
-    T += '</tbody></table></div>';
+    var T = '<div class="tablewrap" style="margin-top:2rem;max-width:64rem"><table><thead><tr><th>Method</th><th>Overheating prevented</th><th>Recommends a cut in</th><th>Cuts that barely help</th><th>Says "too uncertain" in</th></tr></thead><tbody>';
+    ["m1", "m2", "m3"].forEach(function (k) { var o = E.methods[k]; T += '<tr' + (k === "m3" ? ' class="pick"' : "") + '><td>' + NAMES[k] + '<span class="sd">' + DESC[k] + '</span></td><td>' + pct(o.overheating_avoided.value, 1) + ' of moments</td><td>' + pct(o.action_rate.value) + ' of moments</td><td>' + pct(o.ineffective_rate.value) + ' of its cuts</td><td>' + pct(o.abstain_rate.value) + ' of moments</td></tr>'; });
+    T += '</tbody></table></div><ul class="colkey"><li><b>Overheating prevented:</b> the share of all moments where the method stopped an overheating that would have happened without it.</li><li><b>Recommends a cut in:</b> how often it advises cutting power.</li><li><b>Cuts that barely help:</b> of the cuts it recommends, how many lower the 6-hour peak oil temperature by less than 0.3 °C.</li><li><b>Says "too uncertain":</b> how often it recommends nothing because its explanations disagree or the evidence is thin.</li></ul>';
     var PLAIN = { H1: "the gate's cuts are less often ineffective than both other methods", H2: "the gate avoids at least 60% as many alarms as the always-acting model", H3: "adding a test step does not hurt", H4: "in healthy-cooler scenarios the gate rarely cuts (10% of moments or fewer)", H5: "when a cut can prevent an alarm, the gate makes an effective cut at least 40% of the time", H6: "the correlation model does not beat the gate", H7: "the gate gives up at most 60% of the always-acting model's energy", H8: "this fit avoids about as many alarms as Evaluation 1 (within 2 points)" };
     var hy = E.hypotheses_pass, keys = Object.keys(hy), ok = keys.filter(function (k) { return hy[k]; }).length, failed = keys.filter(function (k) { return !hy[k]; }).map(function (k) { return PLAIN[k.split(" ")[0]] || k; });
-    T += '<p class="note"><b>' + ok + ' of ' + keys.length + ' pre-registered hypotheses held.</b>' + (failed.length ? ' One did not: ' + failed.join("; ") + '.' : "") + '</p>' +
-         '<p class="note">The gate gives up about ' + Math.round((1 - E.methods.m3.energy_lost.value / E.methods.m2.energy_lost.value) * 100) + '% less energy than a twin that always cuts, and leaves more moments overheating (' + pct(E.methods.m3.overheating_remaining.value, 1) + ' against ' + pct(E.methods.m2.overheating_remaining.value, 1) + '). It trades some protection for restraint. The correlation model avoids almost nothing.</p>';
+    T += '<p class="note"><b>We wrote down ' + keys.length + ' predictions before running the test. ' + ok + ' came true.</b>' + (failed.length ? ' The one that did not: ' + failed.join("; ") + '.' : "") + '</p>' +
+         '<p class="note">The gate gives up about ' + Math.round((1 - E.methods.m3.energy_lost.value / E.methods.m2.energy_lost.value) * 100) + '% less energy than a twin that always cuts, and leaves slightly more moments overheating (' + pct(E.methods.m3.overheating_remaining.value, 1) + ' against ' + pct(E.methods.m2.overheating_remaining.value, 1) + '). That is the trade: a little less protection for much less lost electricity. The correlation model prevents almost nothing.</p>';
     body.appendChild(h("div", {}, T));
   }
   function buildEvalTabs() {
@@ -348,9 +353,11 @@
       d.appendChild(h("p")).textContent = j.headline || j.why; box.appendChild(d); return;
     }
     status(line + " The answer is open in the demo above.");
+    (function () { var mm = j.moment || {}, n = $("try-status"), dec = mm.decision, cls = dec === "ABSTAIN" ? "abstain" : dec === "CLEAR" ? "clear" : "", txt = dec === "ACT" && mm.receipt ? "Result: cut power by " + pct(mm.receipt.derate, mm.receipt.derate * 1000 % 10 ? 1 : 0) : dec === "ABSTAIN" ? "Result: no recommendation, too uncertain" : "Result: no action needed";
+      var sp = document.createElement("span"); sp.className = "res " + cls; sp.textContent = txt; n.insertBefore(sp, n.firstChild); })();
     D.moments = D.moments.filter(function (m) { return m.kind !== "live"; }); D.moments.push(j.moment);
     buildTabs(); selectMoment(D.moments.length - 1);
-    $("console").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    var tgt = $("moments") || $("stage"); window.scrollTo({ top: Math.max(0, tgt.getBoundingClientRect().top + window.pageYOffset - 110), behavior: reduce ? "auto" : "smooth" });
   }
   function analyse(payload) {
     status("Analysing..."); $("try-result").innerHTML = ""; busy(true);
