@@ -37,7 +37,7 @@ def rollout(coef,seg,H):
         errs.append(t-T[s+H])
     return np.array(errs)
 
-train_files=[25,69,10]; test_files=[72,51,13]   # asset 11 and 10 train; asset 21 held out
+train_files=[25,69,10]; test_files=[72,51,13]
 tr=segments(train_files); te=segments(test_files)
 X,y=design(tr); coef,*_=np.linalg.lstsq(X,y,rcond=None)
 a=coef[0]; tau_h=-(10/60)/np.log(a)
@@ -52,7 +52,6 @@ res={"train_files":train_files,"test_files(held-out turbine asset 21)":test_file
  "ambient_coupling_at_P=0":round(float(coef[1]/(1-a)),3),"ambient_coupling_at_P=1":round(float((coef[1]+coef[2])/(1-a)),3)}
 for H in (6,18,36):
     e=np.concatenate([rollout(coef,s,H) for s in te if len(s)>H+2]); res[f"rollout_{H*10}min_RMSE"]=round(rm(e),3); res[f"rollout_{H*10}min_bias"]=round(float(e.mean()),3)
-# residual noise (training), for simulator calibration
 r_tr=y-X@coef; res["train_resid_sd"]=round(float(r_tr.std()),3)
 print(json.dumps(res,indent=1))
 json.dump(res,open("results/farma_thermal_fit.json","w"),indent=1)

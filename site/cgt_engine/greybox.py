@@ -49,11 +49,10 @@ def _unpack(theta, nk):
 class GreyBoxOil:
     def __init__(self, knot_days: float = 5.0, n_boot: int = 6, block_steps: int = 144, seed: int = 0, smooth_pen: float = 1.0):
         self.knot_steps = int(knot_days * 144); self.n_boot, self.block, self.seed, self.pen = n_boot, block_steps, seed, smooth_pen
-        self.members: list[dict] = []     # each: global params dict
+        self.members: list[dict] = []
         self.rated = 1.0
         self.resid_sd = 1.0; self.obs_sd = 0.3; self.proc_sd = 0.5; self.cap_global = 45.0; self.cap_members = []
 
-    # ---------------- fitting ----------------
     def _fit_core(self, oil, power, amb, theta0=None, fit_global=True, g_fixed=None, cap_init=40.0, valid=None):
         n = len(oil) - 1
         nk = max(2, int(np.ceil(n / self.knot_steps)) + 1)
@@ -104,8 +103,6 @@ class GreyBoxOil:
         r = oil[1:] - pred
         if vm is not None: r = r[vm > 0]
         self.resid_sd = float(r.std())
-        # Split the one-step residual into process noise and measurement noise (sensor noise plus whole-degree rounding).
-        # With r_t = e_t + eta_{t+1} - (1 - k) eta_t, cov(r_t, r_t+1) = -(1 - k) var(eta), so var(eta) can be read off the lag-1 autocovariance.
         kbar = DT_H / g["tau_down"]
         c1 = float(np.mean((r[:-1] - r.mean()) * (r[1:] - r.mean())))
         self.obs_sd = float(np.sqrt(max(-c1 / (1.0 - kbar), 1e-4)))
@@ -114,7 +111,6 @@ class GreyBoxOil:
         nb = len(oil) // self.block
         for b in range(self.n_boot):
             picks = rng.integers(0, nb, nb)
-            # block bootstrap of contiguous days: refit global params on resampled concatenation (cap knots re-estimated)
             idx = np.concatenate([np.arange(k * self.block, (k + 1) * self.block) for k in picks])
             vb = None if vm is None else (vm[idx[:-1]] * (np.diff(idx) == 1)).astype(float)
             gb, _, _, _ = self._fit_core(oil[idx], power[idx], amb[idx], theta0=None, valid=vb)
@@ -122,7 +118,6 @@ class GreyBoxOil:
         return self
 
 
-    # ---------------- multi-step (rollout) fit ----------------
     @staticmethod
     def _segments(df: pd.DataFrame, valid=None):
         o, p, a = (df[c].to_numpy(float) for c in ("oil", "power", "ambient"))
@@ -171,7 +166,6 @@ class GreyBoxOil:
             pick = rng.choice(len(O), min(len(O), max_windows), replace=True)
             gb, cb, _ = self._fit_windows(O[pick], P[pick], A[pick], Y[pick], th0=th)
             self.members.append(gb); self.cap_members.append(cb)
-        # noise split from one-step residuals with the refined parameters
         r_all = []
         for o, p, a in segs:
             r_all.append(o[1:] - step(o[:-1], p[:-1], a[:-1], cap, g))
@@ -190,7 +184,6 @@ class GreyBoxOil:
         res = least_squares(r, [cap_init], bounds=([0.0], [120.0]))
         return float(res.x[0])
 
-    # ---------------- what-if ----------------
     def rollout(self, oil0, cap, power_path, ambient_path, derate=0.0, n_noise=20, seed=0, members=None):
         """oil0, cap: (W,). power_path, ambient_path: (W, H). Returns paths (n_members*n_noise, W, H)."""
         rng = np.random.default_rng(seed)

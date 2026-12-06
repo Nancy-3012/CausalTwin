@@ -9,7 +9,6 @@ from cgt.engine import assess, analog_futures, DERATE_GRID, LOOKBACK
 from cgt.oracle import true_future, verify
 from cgt.config import POLICY
 N = 6 * 24 * 300; NTR = int(0.6 * N); H = POLICY.horizon_steps; LIM = POLICY.oil_limit_c
-# (kind, decision wanted, scenario, first seed, predicate on the oracle verification). Kinds are labelled honestly on the site: a success, a wasted derate, an abstain, a clear.
 WANT = [("act_success", "ACT", "S7_competing_causes", 3001, lambda v: v["alarm_without"] and not v["alarm_with"]),
         ("act_wasted", "ACT", "S5_hot_summer", 3005, lambda v: v["peak_without_c"] - v["peak_with_c"] < 0.3),
         ("abstain", "ABSTAIN", "S2_hidden_cooler", 3002, None), ("clear", "CLEAR", "S5_hot_summer", 3003, None)]
@@ -19,14 +18,14 @@ CACHE = {}
 def get(name, seed):
     if (name, seed) not in CACHE:
         sim = GearboxSim(scenario(name, seed=seed, n_steps=N)); df = sim.run(); hist = df.iloc[:NTR]
-        model = GreyBoxOil(n_boot=4).fit(hist.reset_index(drop=True))     # the shipped engine: one-step fit (see results/evaluation_v2.md for why not the rollout fit)
+        model = GreyBoxOil(n_boot=4).fit(hist.reset_index(drop=True))
         static = GBR(max_iter=150, learning_rate=0.08, random_state=0).fit(hist[["power", "ambient"]].to_numpy(), hist["oil"].to_numpy())
         CACHE[(name, seed)] = (sim, df, hist, model, static)
     return CACHE[(name, seed)]
 
 
 def find_moment(want, name, seed, pred=None):
-    for sd in range(seed, seed + 12):                     # try neighbouring seeds if a decision type does not occur
+    for sd in range(seed, seed + 12):
         sim, df, hist, model, static = get(name, sd)
         o, a = df["oil"].to_numpy(), df["ambient"].to_numpy()
         elig = np.where((o >= 53) & (o <= 56.5) & (a >= 20))[0]; elig = elig[(elig > NTR + LOOKBACK) & (elig < N - H - 2)]
@@ -40,7 +39,7 @@ def find_moment(want, name, seed, pred=None):
 
 
 def band(model, oil0, cap, P, A, d, seed=1):
-    paths = model.rollout(np.full(len(P), oil0), np.full(len(P), cap), P, A, d, n_noise=4, seed=seed)   # (M, W, H)
+    paths = model.rollout(np.full(len(P), oil0), np.full(len(P), cap), P, A, d, n_noise=4, seed=seed)
     flat = paths.reshape(-1, paths.shape[-1])
     return [np.round(np.quantile(flat, q, axis=0), 2).tolist() for q in (0.1, 0.5, 0.9)]
 
@@ -57,7 +56,6 @@ def build(kind, want, name, seed, pred):
     for d in grid:
         tr, pw = true_future(sim, df, gi, d, H, LIM); truth[str(d)] = np.round(tr, 2).tolist()
         v = verify(sim, df, gi, d, H, LIM); ver[str(d)] = v
-    # correlation method: static regression oil ~ f(power, ambient), plug in capped power
     def static_peak(d):
         Pc = np.minimum(P, (1 - d) * model.rated)
         return float(static.predict(np.stack([Pc.ravel(), A.ravel()], 1)).reshape(P.shape).max(1).mean())
@@ -90,7 +88,7 @@ def clean(x):
 
 txt = json.dumps(clean(out), allow_nan=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))
 open("site/data/demo_data.json", "w").write(txt)
-open("site/data/demo_data.js", "w").write("window.DEMO = " + txt + ";\n")      # also as a script so the page works when opened from disk
+open("site/data/demo_data.js", "w").write("window.DEMO = " + txt + ";\n")
 for m in out["moments"]:
     print(m["kind"], m["scenario"], "seed", m["seed"], "step", m["step"], "->", m["decision"], m["receipt"]["derate"], "| corr recommends", m["correlation"]["recommended_derate"],
           "| verification at chosen derate:", m["verification"].get(str(m["receipt"]["derate"])) if m["receipt"]["derate"] else "n/a")

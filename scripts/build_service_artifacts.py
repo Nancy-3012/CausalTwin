@@ -11,7 +11,7 @@ SCEN, SEED, N = "S7_competing_causes", 7001, 6 * 24 * 240
 OUT = "src/cgt/service_data"; os.makedirs(OUT, exist_ok=True)
 sim = GearboxSim(scenario(SCEN, seed=SEED, n_steps=N)); df = sim.run()
 tr = df[["step", "oil", "power", "ambient"]].reset_index(drop=True)
-m = GreyBoxOil(n_boot=4).fit(tr)                     # the shipped engine: one-step fit (results/evaluation_v2.md)
+m = GreyBoxOil(n_boot=4).fit(tr)
 json.dump({"members": m.members, "rated": m.rated, "resid_sd": m.resid_sd, "obs_sd": m.obs_sd, "proc_sd": m.proc_sd, "cap_global": m.cap_global,
            "cap_members": [float(c) for c in m.cap_members], "knot_steps": m.knot_steps, "source": f"{SCEN} seed {SEED}, {N} steps, SIMULATED"},
           open(f"{OUT}/model.json", "w"), default=float, indent=1)

@@ -14,7 +14,7 @@ def _setup():
 
 def test_offset_is_bounded_and_uses_only_observed_columns():
     df, tr, model, n = _setup()
-    obs = tr[["oil", "power", "ambient"]].copy()          # no hidden or oracle columns at all
+    obs = tr[["oil", "power", "ambient"]].copy()
     off, k = peak_offset(model, obs, n=20)
     assert abs(off) <= MAX_ABS_OFFSET_C and k > 0
 

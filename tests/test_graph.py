@@ -55,5 +55,5 @@ def test_physical_priors_hold_in_every_reported_edge():
     for s in _res()["scenarios"].values():
         for v in s["regimes"].values():
             for e in v["edges"]:
-                assert e["target"] not in ("wind", "ambient")            # nothing causes the weather
-                assert e["source"] not in ("bearing", "gen_rpm")         # effects have no children
+                assert e["target"] not in ("wind", "ambient")
+                assert e["source"] not in ("bearing", "gen_rpm")

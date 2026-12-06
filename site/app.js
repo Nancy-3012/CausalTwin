@@ -21,7 +21,6 @@
   var key = function (d) { var s = String(d); return s.indexOf(".") < 0 ? s + ".0" : s; };
   function cand(m, d) { return m.receipt.candidates.filter(function (c) { return Math.abs(c.derate - d) < 1e-9; })[0]; }
 
-  /* ---------- moment tabs ---------- */
   function buildTabs() {
     var box = $("moments"); box.innerHTML = "";
     D.moments.forEach(function (m, i) {
@@ -42,7 +41,6 @@
     buildMarks(); render(true); renderReceipt();
   }
 
-  /* ---------- slider marks ---------- */
   function buildMarks() {
     var box = $("marks"); box.innerHTML = "";
     var m = M(), n = GRID.length - 1;
@@ -58,7 +56,6 @@
     box.parentNode.style.paddingBottom = "3.3rem";
   }
 
-  /* ---------- chart ---------- */
   var W = 960, H = 440, L = 56, R = 24, T = 18, B = 46;
   function scales(m) {
     var allY = m.past.oil.slice(); allY.push(m.limit_c + 2);
@@ -78,13 +75,13 @@
     var dn = xs.slice().reverse().map(function (v, i) { var j = xs.length - 1 - i; return "L" + S.x(v).toFixed(1) + " " + S.y(lo[j]).toFixed(1); }).join("");
     return up + dn + "Z";
   }
-  var cur = null;   // currently displayed band arrays (for tweening)
+  var cur = null;
   function render(initial) {
     var m = M(), svg = $("chart"), d = dval(), S = scales(m);
     var target = m.pred[key(d)];
     var oilNow = m.past.oil[m.past.oil.length - 1];
     var fx = [0].concat(m.future_hours);
-    function frame(p) {   // p: {lo, med, hi}
+    function frame(p) {
       svg.innerHTML = "";
       var defs = el("defs", {}, svg), cp = el("clipPath", { id: "fc" }, defs), cr = el("rect", { x: S.x(0), y: 0, width: initial && !reduce ? 0 : W, height: H }, cp);
       el("rect", { x: L, y: T, width: W - L - R, height: S.y(m.limit_c) - T, fill: "#F3E2BF", opacity: ".55" }, svg);
@@ -94,15 +91,12 @@
       }
       [-24, -18, -12, -6, 0, 6].forEach(function (hr) { el("text", { x: S.x(hr), y: H - 22, "text-anchor": "middle" }, svg, hr === 0 ? "now" : (hr > 0 ? "+" + hr + " h" : "−" + (-hr) + " h")); });
       el("line", { x1: S.x(0), x2: S.x(0), y1: T, y2: H - B, stroke: "#0F2236", "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
-      // power context strip
       var pw = m.past.power, base = H - B, hh = 54;
       var pp = "M" + S.x(m.past.hours[0]) + " " + base + m.past.hours.map(function (hr, i) { return "L" + S.x(hr).toFixed(1) + " " + (base - pw[i] * hh).toFixed(1); }).join("") + "L" + S.x(0) + " " + base + "Z";
       el("path", { d: pp, fill: "#1F8A83", opacity: ".16" }, svg);
       el("text", { x: L + 6, y: base - 6, "font-size": 12 }, svg, "power, share of rated");
-      // limit
       el("line", { x1: L, x2: W - R, y1: S.y(m.limit_c), y2: S.y(m.limit_c), stroke: "#C77D0A", "stroke-width": 2, "stroke-dasharray": "7 5" }, svg);
       el("text", { x: L + 6, y: S.y(m.limit_c) - 7, class: "limit-label" }, svg, m.limit_c + " °C limit (assumed)");
-      // observed oil
       el("path", { d: path(m.past.hours, m.past.oil, S), fill: "none", stroke: "#0F2236", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
       el("circle", { cx: S.x(0), cy: S.y(oilNow), r: 4.5, fill: "#0F2236" }, svg);
       var g = el("g", { "clip-path": "url(#fc)" }, svg);
@@ -127,7 +121,6 @@
       if (initial && !reduce) return cr;
       return cr;
     }
-    // tween
     if (st.anim) cancelAnimationFrame(st.anim);
     var from = cur || { lo: target[0], med: target[1], hi: target[2] }, to = { lo: target[0], med: target[1], hi: target[2] };
     var t0 = performance.now(), dur = initial ? 0 : (reduce ? 0 : 220);
@@ -158,7 +151,6 @@
     $("derate-hint").textContent = hint;
   }
 
-  /* ---------- verdict panel ---------- */
   function renderVerdict() {
     var m = M(), r = m.receipt, d = dval(), c = cand(m, d), c0 = cand(m, 0), box = $("verdict");
     box.className = "verdict " + (m.decision === "ABSTAIN" ? "abstain" : m.decision === "CLEAR" ? "clear" : "");
@@ -190,7 +182,6 @@
     box.innerHTML = html;
   }
 
-  /* ---------- evidence receipt ---------- */
   function renderReceipt() {
     var m = M(), r = m.receipt, body = $("receipt-body"); body.innerHTML = "";
     var wrap = h("div", { class: "rcols" });
@@ -207,7 +198,6 @@
     wrap.appendChild(left); wrap.appendChild(right); body.appendChild(wrap);
   }
 
-  /* ---------- scoreboard ---------- */
   var NAMES = { m1: "Correlation model", m2: "Causal, always acts", m3: "The twin (causal + gate)" };
   var DESC = { m1: "Copies past patterns. The usual approach.", m2: "Knows what a cut does, but cuts whenever it can.", m3: "Knows what a cut does, and acts only when its explanations agree." };
   function bar(svgW, rows, max, unit, ref) {
@@ -257,8 +247,7 @@
     renderScore(list[0][0]);
   }
 
-  /* ---------- real data ---------- */
-  var r1 = function (x) { return (Math.round(x * 10 + 1e-9) / 10).toFixed(1); }; // stored values have 2 decimals; round half up so 2.15 reads 2.2
+  var r1 = function (x) { return (Math.round(x * 10 + 1e-9) / 10).toFixed(1); };
   function renderReal() {
     var body = $("real-body"); if (!D.r1_real) return; body.innerHTML = "";
     (function () { var tw = [], pe = []; D.r1_real.forEach(function (t) { if (t.near_limit) { tw.push(t.near_limit.rmse_360min); pe.push(t.near_limit.persistence_rmse_360min); } }); if (!tw.length) return;
@@ -295,7 +284,6 @@
     var det = h("details", { class: "more" }); det.appendChild(h("summary", {}, "Each turbine on its own")); det.appendChild(grid); body.appendChild(det);
   }
 
-  /* ---------- events ---------- */
   $("derate").addEventListener("input", function (e) { st.di = +e.target.value; if (st.verify) $("verify-out").textContent = verifyText(); render(false); });
   Array.prototype.forEach.call($("modelseg").children, function (b) {
     b.addEventListener("click", function () { st.model = b.getAttribute("data-model"); Array.prototype.forEach.call($("modelseg").children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); render(false); });
@@ -331,7 +319,6 @@
     var E = D.evaluation_v1 || D.evaluation_v2, n = $("ineff"), ef = $("effprev"); if (ef) ef.textContent = Math.round(E.methods.m3.effective_among_preventable.value * 100) + "%"; if (n) n.textContent = Math.round(E.methods.m3.ineffective_rate.value * 10) + " in 10";
   })();
 
-  /* ---------- live analysis (POST /api/analyze runs the real engine) ---------- */
   var PRESETS = [
     { name: "Hot day, power rising, cooler slightly worn", p: { ambient_c: 31, power_pct: 89, cooler_pct: 86, hour: 12, seed: 118, outlook: "rising" } },
     { name: "Hot afternoon, healthy cooler", p: { ambient_c: 33, power_pct: 71, cooler_pct: 96, hour: 12, seed: 105, outlook: "steady" } },
@@ -348,7 +335,7 @@
     var line = "Analysed in " + j.seconds.toFixed(1) + " s. Oil now " + Math.round(j.oil_now) + " °C, ambient " + Math.round(j.ambient_now) + " °C, power " + Math.round(j.power_now_share * 100) + "% of rated.";
     if (!j.moment) {
       var wasLive = M().kind === "live";
-      D.moments = D.moments.filter(function (m) { return m.kind !== "live"; }); buildTabs(); if (wasLive) selectMoment(0);   // never leave an older answer on screen under a refusal
+      D.moments = D.moments.filter(function (m) { return m.kind !== "live"; }); buildTabs(); if (wasLive) selectMoment(0);
       status(line + " Nothing is drawn in the demo above for this input."); var box = $("try-result"); box.innerHTML = ""; var d = h("div", { class: "try-res" }); d.appendChild(h("h3")).textContent = "No recommendation";
       d.appendChild(h("p")).textContent = j.headline || j.why; box.appendChild(d); return;
     }
@@ -394,7 +381,6 @@
     $("go-data").addEventListener("click", function () { analyse({ mode: "data", csv: trim($("csv").value), hour: +$("d-hour").value }); });
   })();
 
-  /* ---------- causal graph panel (precomputed by scripts/graph_stability.py; SIMULATED) ---------- */
   (function causalGraph() {
     var G = window.GRAPH, svg = $("graph-svg"); if (!G || !svg) return;
     var NAMES = { wind: "Wind", ambient: "Ambient", power: "Power", oil: "Oil temp", bearing: "Bearing temp", gen_rpm: "Generator speed", derate: "Power cut", cooler: "Cooler capacity" };
@@ -433,10 +419,8 @@
         if (o.key) path.setAttribute("data-k", o.key);
         if (o.label) labels.push([P.lx, P.ly - 3, o.label]);
       }
-      // by-design links (known mechanics, not discovered)
       addEdge("derate", "power", { color: "#145F5A", w: 2.5, mk: "t", label: "by design" });
       addEdge("cooler", "oil", { color: "#5B6B79", w: 2.6, dash: "5 4", mk: "g", label: "hidden cause" });
-      // discovered links
       var drawn = 0;
       R.edges.forEach(function (e) {
         if (e.freq < 0.5) return; drawn++;
@@ -450,9 +434,7 @@
       });
       labels.forEach(function (l) { el("text", { x: l[0], y: l[1], class: "glabel" }, svg, l[2]); });
       el("text", { x: 12, y: 468, style: "font-size:12px;font-weight:700;fill:#8A5300;text-anchor:start" }, svg, "SIMULATED DATA. \u201cTrue\u201d means the simulator\u2019s known graph, not a real turbine.");
-      // key
       $("gkey").innerHTML = '<span><i style="border-color:#145F5A"></i>matches the simulator’s true graph</span><span><i style="border-color:#C77D0A"></i>extra link, not in the true graph</span><span><i style="border-color:#8794A0;border-top-style:dotted"></i>true link the search missed or hidden cause</span><span>solid: seen in at least ' + Math.round(G.stable_threshold * 100) + '% of windows; dashed: 50 to ' + Math.round(G.stable_threshold * 100) + '%; thicker means a stronger link</span>';
-      // side panel
       var po = R.edges.filter(function (e) { return e.source === "power" && e.target === "oil" && e.lag === 1; })[0], n = R.windows_used, side = $("gside"), nTrue = G.true_observed_links.length;
       var html = '<h3>' + SCN[sel.sc] + ', ' + RGN[sel.rg].toLowerCase() + '</h3>';
       html += '<p class="big">' + R.true_found.length + ' of ' + nTrue + ' true links found reliably, ' + R.extra_stable.length + ' extra.</p><p class="gwhy">The search is informative, not authoritative. That is why the engine keeps a fixed structure and uses this graph as a check.</p>';
@@ -475,7 +457,6 @@
     var det = h("details", { class: "more" }); det.appendChild(h("summary", {}, "How the graph was made and what it misses")); det.appendChild(note); hy.appendChild(det);
   })();
   buildTabs(); buildEvalTabs(); renderReal();
-  // start on the success case; glide the slider from 0 to the twin's choice
   (function boot() {
     var m = D.moments[0]; st.mi = 0;
     selectMoment(0);

@@ -29,9 +29,7 @@ def pairs_valid(d):
 def evaluate(asset):
     ev = event_info(); assets = sorted(ev["asset"].unique())
     train = pd.concat([asset_frame(a, ev) for a in assets if a != asset], ignore_index=True)
-    # make seg ids unique across assets
     train["seg"] = (train["seg"] != train["seg"].shift()).cumsum()
-    # joins between assets break adjacency via seg change; verify pairs
     t0 = time.time(); model = GreyBoxOil(n_boot=4).fit_rollout(train, valid=pairs_valid(train)); fit_s = time.time() - t0
     test = asset_frame(asset, ev)
     rows = []
@@ -40,10 +38,10 @@ def evaluate(asset):
         if len(g) < LOOK + H + 2: continue
         oil, pw, am = g["oil"].to_numpy(float), g["power"].to_numpy(float), g["ambient"].to_numpy(float)
         starts = np.arange(LOOK, len(g) - H - 1, STRIDE)
-        caps = np.full(len(starts), model.cap_global)              # healthy-fleet capacity (the fit has one capacity for all training turbines)
+        caps = np.full(len(starts), model.cap_global)
         caps_recent = np.array([model.capacity_recent(oil[s - LOOK:s + 1], pw[s - LOOK:s + 1], am[s - LOOK:s + 1], cap_init=model.cap_global) for s in starts])
         P = np.stack([pw[s + 1:s + 1 + H] for s in starts]); A = np.stack([am[s + 1:s + 1 + H] for s in starts])
-        paths = model.rollout(oil[starts], caps, P, A, 0.0, n_noise=6, seed=0)          # (M, W, H)
+        paths = model.rollout(oil[starts], caps, P, A, 0.0, n_noise=6, seed=0)
         obs = np.stack([oil[s + 1:s + 1 + H] for s in starts])
         paths_r = model.rollout(oil[starts], caps_recent, P, A, 0.0, n_noise=6, seed=0)
         rows.append(dict(o0=oil[starts], a0=am[starts], cap=caps, pred_r=paths_r.mean(0), cap_r=caps_recent, pred=paths.mean(0), lo=np.quantile(paths, 0.1, 0), hi=np.quantile(paths, 0.9, 0),
@@ -56,7 +54,7 @@ def evaluate(asset):
     for name, m in (("all", np.ones(len(o0), bool)), ("near_limit", (o0 >= 53) & (a0 >= 20))):
         if m.sum() < 10: continue
         d = {"windows": int(m.sum())}
-        for h in (5, 17, 35):       # 1 h, 3 h, 6 h ahead
+        for h in (5, 17, 35):
             d[f"rmse_{(h + 1) * 10}min"] = round(float(np.sqrt(np.mean((pred[m, h] - obs[m, h]) ** 2))), 2)
             d[f"persistence_rmse_{(h + 1) * 10}min"] = round(float(np.sqrt(np.mean((o0[m] - obs[m, h]) ** 2))), 2)
             d[f"bias_{(h + 1) * 10}min"] = round(float(np.mean(pred[m, h] - obs[m, h])), 2)

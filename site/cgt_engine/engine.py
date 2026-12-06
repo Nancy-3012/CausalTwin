@@ -10,21 +10,21 @@ from .config import Policy, POLICY
 from .greybox import GreyBoxOil, step
 
 DERATE_GRID = np.round(np.arange(0.0, 0.3001, 0.025), 3)
-CAP_INTERVAL_INFLATION = 8.0    # declared: residuals are autocorrelated, so the profile-likelihood interval is widened
-LOOKBACK = 432                  # 3 days of recent observations used to estimate the current cooler capacity
+CAP_INTERVAL_INFLATION = 8.0
+LOOKBACK = 432
 TEST_DERATE, TEST_STEPS = 0.20, 12
-SUPPORT_MARGIN_C = 3.0          # recommendations are refused when oil or ambient is outside the training range by this much
-MIN_EFFECT_PROB = 0.02          # a derate must lower the central alarm probability by at least this much to count as effective
+SUPPORT_MARGIN_C = 3.0
+MIN_EFFECT_PROB = 0.02
 
 
 @dataclass
 class Receipt:
-    decision: str                                   # CLEAR, ACT, TEST, ABSTAIN
+    decision: str
     derate: float | None
     headline: str
-    risk_now: dict = field(default_factory=dict)    # alarm probability with no derate (central, worst case)
-    candidates: list = field(default_factory=list)  # per derate: central prob, worst-case prob, robust share, energy cost
-    capacity: dict = field(default_factory=dict)    # estimate and plausible interval of the hidden cooler capacity
+    risk_now: dict = field(default_factory=dict)
+    candidates: list = field(default_factory=list)
+    capacity: dict = field(default_factory=dict)
     competing_explanations: list = field(default_factory=list)
     tests_considered: list = field(default_factory=list)
     safety_checks: list = field(default_factory=list)
@@ -72,7 +72,6 @@ def assess(model: GreyBoxOil, recent: pd.DataFrame, hist: pd.DataFrame, policy: 
     hat, c_lo, c_hi = capacity_interval(model, oil, power, amb)
     cap = {"estimate": round(hat, 1), "plausible_low": round(c_lo, 1), "plausible_high": round(c_hi, 1)}
     checks = []
-    # safety envelope 1: inside the support region
     lo_o, hi_o = hist["oil"].min(), hist["oil"].max(); lo_a, hi_a = hist["ambient"].min(), hist["ambient"].max()
     in_support = (lo_o - SUPPORT_MARGIN_C <= oil_now <= hi_o + SUPPORT_MARGIN_C) and (lo_a - SUPPORT_MARGIN_C <= amb[-1] <= hi_a + SUPPORT_MARGIN_C)
     checks.append({"check": "inside data support region", "passed": bool(in_support)})
@@ -83,7 +82,6 @@ def assess(model: GreyBoxOil, recent: pd.DataFrame, hist: pd.DataFrame, policy: 
     P, A = analog_futures(hist, power[-1], amb[-1], k_now, H, n_analog, rng)
     caps_h = {"low": c_lo, "hat": hat, "high": c_hi}
     nm = len(model.members)
-    # prob[d][hyp] -> per-member probabilities (nm,)
     prob = {}
     for d in DERATE_GRID:
         for h, cv in caps_h.items():
@@ -106,7 +104,6 @@ def assess(model: GreyBoxOil, recent: pd.DataFrame, hist: pd.DataFrame, policy: 
     if risk["central"] <= policy.target_alarm_prob:
         return Receipt("CLEAR", 0.0, f"No derate needed: central alarm risk {risk['central']:.0%} is within target. Worst plausible case {risk['worst']:.0%}; keep watching.",
                        why="central risk below target; the worst plausible case is above it, so this is a watch, not an action", **base)
-    # ACT needs: robust across hypotheses, central target met, a material effect, and the next grid step also meets the target (no Monte Carlo fluke)
     ok = [c for i, c in enumerate(cands[:-1]) if c["derate"] > 0 and c["robust_share"] >= policy.min_robust_share
           and c["p_central"] <= policy.target_alarm_prob and cands[i + 1]["p_central"] <= policy.target_alarm_prob
           and risk["central"] - c["p_central"] >= MIN_EFFECT_PROB]
@@ -115,7 +112,6 @@ def assess(model: GreyBoxOil, recent: pd.DataFrame, hist: pd.DataFrame, policy: 
         checks.append({"check": "predicted peak stays below limit with the target probability in every plausible hypothesis share", "passed": True})
         return Receipt("ACT", c["derate"], f"Derate {c['derate']:.1%}: alarm risk {risk['central']:.0%} to {c['p_central']:.0%}, energy cost {c['energy_cost']:.1%}.",
                        why=f"smallest derate with robust share {c['robust_share']:.0%} >= {policy.min_robust_share:.0%}", **base)
-    # nothing robust. Would the best candidate work under the central hypothesis?
     best_central = next((c for c in cands if c["derate"] > 0 and c["p_central"] <= policy.target_alarm_prob), None)
     competing = [
         {"hypothesis": "cooler healthy (high capacity): oil is held by the cooler, power matters little", "capacity": cap["plausible_high"]},
@@ -145,7 +141,7 @@ def _rank_tests(model, oil_now, P, A, caps_h, policy, rng, n_noise):
             paths = model.rollout(np.array([oil_now]), np.array([caps_h[h]]), Pm[:, :TEST_STEPS], Am[:, :TEST_STEPS], d, n_noise=40, seed=1)
             obs = paths[:, 0, -3:].mean(1)
             mus.append(obs.mean()); sds.append(obs.std() + 1e-6)
-        s = float(np.sqrt(0.5 * (sds[0] ** 2 + sds[1] ** 2) + 0.3 ** 2))          # + rounding noise of a whole-degree sensor
+        s = float(np.sqrt(0.5 * (sds[0] ** 2 + sds[1] ** 2) + 0.3 ** 2))
         x = np.linspace(min(mus) - 5 * s, max(mus) + 5 * s, 2001)
         pdf = lambda m: np.exp(-0.5 * ((x - m) / s) ** 2) / (s * np.sqrt(2 * np.pi))
         mix = 0.5 * (pdf(mus[0]) + pdf(mus[1]))

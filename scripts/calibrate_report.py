@@ -38,7 +38,6 @@ def boot(rows, key, mine, ratio, fns, n=500):
 FN = ("alarms_avoided", "healthy_unneeded_cut_rate", "abstain_rate", "energy_lost", "unsafe_rate")
 if __name__ == "__main__":
     split = sys.argv[1]; rows = load(split)
-    # replication check: the offline gate must reproduce the engine's stored decisions
     bad = sum(decide(r[k])[0] != r[k]["decision"] or abs(decide(r[k])[1] - (r[k]["derate"] or 0.0)) > 1e-9 for r in rows for k in ("R0", "R1", "O0"))
     print(f"{split}: {len(rows)} moments, {len({(r['scenario'], r['seed']) for r in rows})} runs; offline gate disagrees with engine on {bad} of {3 * len(rows)} stored decisions")
     grid = [(k, m, q) for k in ("R0", "R1") for m in (0.02, 0.05, 0.08) for q in (0, 5, 10, 20)] + [("O0", 0.02, 0)]

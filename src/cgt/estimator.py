@@ -20,7 +20,7 @@ class OilDynamics:
 
     def fit(self, df: pd.DataFrame):
         X = df[FEATURES].to_numpy(float)[:-1]; y = df["oil"].to_numpy(float)[1:]
-        self.rated = float(np.quantile(df["power"], 0.999))           # estimated rated power (scaled units)
+        self.rated = float(np.quantile(df["power"], 0.999))
         n = len(X); nb = max(1, n // self.block); rng = np.random.default_rng(self.seed)
         resid = []
         for b in range(self.n_models):
@@ -44,7 +44,7 @@ class OilDynamics:
         P = np.minimum(power_path, cap)
         out = np.empty((self.n_models * n_noise, W, H))
         for m_i, m in enumerate(self.models):
-            T = np.repeat(oil0[None, :], n_noise, axis=0)                       # (n_noise, W)
+            T = np.repeat(oil0[None, :], n_noise, axis=0)
             for h in range(H):
                 X = np.stack([T.ravel(), np.tile(P[:, h], n_noise), np.tile(ambient_path[:, h], n_noise)], axis=1)
                 T = m.predict(X).reshape(n_noise, W) + self.resid_sd * rng.standard_normal((n_noise, W))

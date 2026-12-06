@@ -3,7 +3,7 @@ import numpy as np
 from cgt.sim.gearbox import GearboxSim, scenario, oil_trajectory
 from cgt.greybox import GreyBoxOil
 from cgt.estimator import windows
-H = 36; LOOK = 432   # 3 days of past data to estimate current cooler capacity
+H = 36; LOOK = 432
 for name in ["S7_competing_causes", "S2_hidden_cooler"]:
     n = 6 * 24 * 300
     sim = GearboxSim(scenario(name, seed=5, n_steps=n)); df = sim.run(); cal = sim.cal
@@ -33,7 +33,7 @@ for name in ["S7_competing_causes", "S2_hidden_cooler"]:
     print(f"windows {len(ok)}; {'d':>5} | true dPeak | grey-box dPeak (mean, MAE, bias, corr, 80% interval covers truth)")
     for d in (0.05, 0.10, 0.20):
         tp = base_true - true_peak(d)
-        r = base - gb.rollout(oil0, cap, P, A, d, n_noise=8).max(2)          # (members*noise, W)
+        r = base - gb.rollout(oil0, cap, P, A, d, n_noise=8).max(2)
         dp = r.mean(0); lo, hi = np.quantile(r, 0.1, 0), np.quantile(r, 0.9, 0)
         c = np.corrcoef(tp, dp)[0, 1] if tp.std() > 1e-9 and dp.std() > 1e-9 else float("nan")
         print(f"{'':>13}{d:>5.2f} | {tp.mean():>9.2f} | mean {dp.mean():5.2f} MAE {np.abs(dp-tp).mean():4.2f} bias {np.mean(dp-tp):+5.2f} corr {c:4.2f} cover {np.mean((tp>=lo)&(tp<=hi)):.0%}")

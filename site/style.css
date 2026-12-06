@@ -134,7 +134,6 @@ tr.corr td{background:var(--amber-soft)}
 .editlive{margin:-.4rem 0 1rem;font-size:.95rem}
 code{font-size:.9em;background:var(--bg2);padding:.05rem .3rem;border-radius:3px}
 
-/* causal graph panel */
 .gcontrols{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:center;margin:1rem 0 .8rem}
 .gcontrols .lbl{font-size:.9rem;color:var(--muted);margin-right:.4rem}
 .gwrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:2rem;align-items:start}
@@ -171,7 +170,6 @@ code{font-size:.9em;background:var(--bg2);padding:.05rem .3rem;border-radius:3px
 .gwhy{border-left:3px solid var(--teal);padding-left:.7rem;color:var(--ink)!important}
 .more{margin-top:1rem;max-width:44rem}.more summary{cursor:pointer;color:var(--muted);font-size:.95rem;padding:.4rem 0}.more[open] summary{margin-bottom:.4rem}
 
-/* hero and floating nav */
 .top{background:transparent;backdrop-filter:none;border:0;padding:.8rem 1rem 0;pointer-events:none}
 .top-in{pointer-events:auto;max-width:900px;border:1px solid var(--rule);border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(15,34,54,.08);padding:.45rem .5rem .45rem 1.1rem;align-items:center;flex-wrap:nowrap}
 .mark{display:flex;align-items:center;gap:.55rem;white-space:nowrap}
@@ -221,7 +219,6 @@ h1{font-size:clamp(2.2rem,5.4vw,4rem);line-height:1.04;max-width:14em;margin:0 a
 table.rs td,table.rs th{vertical-align:top}
 table.rs{max-width:860px}table.rs td,table.rs th{text-align:left}
 
-/* background: slow rotor and wind lines */
 .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 main,footer.foot{position:relative;z-index:1}
 .bgfx .rotor-wrap{position:absolute;right:-17vw;top:-2vh;width:min(60vw,740px);aspect-ratio:1;perspective:1100px;opacity:.13;will-change:transform}
@@ -255,7 +252,6 @@ main,footer.foot{position:relative;z-index:1}
 svg.dim .gedge{opacity:.12}svg.dim .gedge.hl{opacity:1;stroke-width:5}
 .gside .linkbtn{margin:1.6rem 0 .4rem}
 
-/* FAQ cards */
 .faqlist{display:grid;gap:.8rem;max-width:56rem;margin-top:1.6rem}
 .faqlist details{background:#fff;border-radius:1.6rem;box-shadow:0 1px 2px rgba(15,34,54,.06),0 8px 22px -14px rgba(15,34,54,.28);padding:0 1.6rem;transition:box-shadow .2s}
 .faqlist details[open]{box-shadow:0 1px 2px rgba(15,34,54,.06),0 14px 30px -16px rgba(15,34,54,.34)}
@@ -266,7 +262,6 @@ svg.dim .gedge{opacity:.12}svg.dim .gedge.hl{opacity:1;stroke-width:5}
 .faqlist summary:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:1rem}
 .faqlist details p{margin:0;padding:0 0 1.4rem;color:var(--muted);max-width:44rem}
 @media (max-width:460px){.faqlist details{padding:0 1.1rem;border-radius:1.3rem}.faqlist summary{font-size:1rem;padding:1.1rem 0}}
-/* footer */
 .foot{padding:0}
 .foot .band-in{display:grid;gap:1.1rem}
 .foot .fbrand{display:flex;align-items:center;gap:.7rem;font-size:1.3rem;color:var(--ink);font-weight:500}

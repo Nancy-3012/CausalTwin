@@ -22,12 +22,10 @@ def test_moment_has_everything_the_page_renders():
 
 
 def test_engine_never_sees_the_future_it_is_scored_on():
-    # the 6 h outlook only changes what happens after "now"; the decision, risk table and capacity must be identical
     base = service.analyze(GOOD)["moment"]["receipt"]
     for outlook in ("steady", "falling"):
         other = service.analyze({**GOOD, "outlook": outlook})["moment"]["receipt"]
         assert other == base
-    # and the simulator truth does change with the outlook (so the reveal is real)
     t1 = service.analyze(GOOD)["moment"]["truth"]["0.0"]; t2 = service.analyze({**GOOD, "outlook": "falling"})["moment"]["truth"]["0.0"]
     assert t1 != t2
 
@@ -51,7 +49,7 @@ def test_own_data_matches_the_same_situation_and_has_no_truth():
     {}, {"mode": "x"}, {**GOOD, "ambient_c": "hot"}, {**GOOD, "ambient_c": 99}, {**GOOD, "power_pct": -5}, {**GOOD, "cooler_pct": None}, {**GOOD, "outlook": "up"},
     {**GOOD, "hour": 30}, {**GOOD, "seed": 1e9}, {**GOOD, "ambient_c": True}, {**GOOD, "ambient_c": float("nan")},
     dict(mode="data", csv=""), dict(mode="data", csv="oil,power\n1,2"), dict(mode="data", csv="oil,power,ambient\n1,2,3"), dict(mode="data", csv=5),
-    dict(mode="data", csv="oil,power,ambient\n" + "\n".join("50,500,20" for _ in range(500))),          # power in kW, not share of rated
+    dict(mode="data", csv="oil,power,ambient\n" + "\n".join("50,500,20" for _ in range(500))),
     dict(mode="data", csv="oil,power,ambient\n" + "\n".join("abc,0.5,20" for _ in range(500))),
     dict(mode="data", csv="oil,power,ambient\n" + "\n".join("500,0.5,20" for _ in range(500))),
     dict(mode="data", csv="x" * 500_000)])

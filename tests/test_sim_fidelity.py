@@ -25,7 +25,6 @@ def test_power_cap_respected_and_exogenous_unchanged():
     pmax = CAL["power_curve"]["pmax"]
     assert cap["power"].max() <= (1 - 0.15) * pmax + 1e-9
     assert (cap["power"] <= base["power"] + 1e-12).all()
-    # common random numbers: weather and noise identical with and without the intervention
     for col in ["wind", "ambient", "power_uncapped", "ambient_true", "cooler_eff_hidden"]:
         np.testing.assert_array_equal(base[col].values, cap[col].values)
 
@@ -43,7 +42,7 @@ def test_energy_cost_increases_with_derate():
     base = s.run(0.0)
     costs = [energy_lost(base, s.run(d)) for d in (0.0, 0.05, 0.10, 0.20, 0.30)]
     assert costs[0] == 0.0 and all(b > a for a, b in zip(costs, costs[1:]))
-    assert costs[-1] < 0.3  # cost cannot exceed the derate itself
+    assert costs[-1] < 0.3
 
 
 def test_heating_time_constant():
@@ -72,7 +71,6 @@ def test_healthy_cooler_regulates_degraded_cooler_does_not():
         degraded = steady_state_oil(0.85, amb, 0.7, CAL) - steady_state_oil(0.75, amb, 0.7, CAL)
         assert abs(healthy) < 0.5
         assert degraded > 3.0
-    # monotone in power and antitone in efficiency everywhere
     p = np.linspace(0, 0.93, 40)
     for a in (10, 20, 30):
         for e in (0.5, 1.0):
@@ -84,7 +82,7 @@ def test_rounding_to_whole_degrees():
     df = sim().run()
     for c in ("oil", "bearing", "ambient"):
         assert (df[c] == df[c].round()).all()
-    assert (df["oil_true"] != df["oil_true"].round()).any()  # the true value is continuous
+    assert (df["oil_true"] != df["oil_true"].round()).any()
 
 
 def test_hidden_state_is_not_observable():
@@ -110,7 +108,6 @@ def test_ground_truth_edges_are_consistent():
     nodes = set(observed_columns(df)) | set(gt["hidden"])
     for e in gt["edges"]:
         assert e["source"] in nodes and e["target"] in nodes and e["lag"] >= 0
-    # no edge into wind or ambient, no edge from bearing
     assert not any(e["target"] in ("wind", "ambient") for e in gt["edges"])
     assert not any(e["source"] == "bearing" for e in gt["edges"])
     assert ("wind", "ambient") not in [(e["source"], e["target"]) for e in gt["edges"]]
@@ -126,7 +123,7 @@ def test_marginals_match_farma_measurements():
     pc = CAL["power_curve"]
     cur = np.where(df["wind"] < 3, 0, pc["pmax"] / (1 + np.exp(-(df["wind"] - pc["w0"]) / pc["s"])))
     r2 = 1 - ((df["power"] - cur) ** 2).sum() / ((df["power"] - df["power"].mean()) ** 2).sum()
-    assert 0.90 < r2 < 0.97   # Farm A: 0.938
+    assert 0.90 < r2 < 0.97
 
 
 def test_oil_by_power_and_ambient_matches_real_table():
@@ -138,7 +135,7 @@ def test_oil_by_power_and_ambient_matches_real_table():
     m = real.merge(g, left_on=["power_bin", "ambient_bin"], right_on=["pb", "ab"])
     assert len(m) >= 30
     rmse = float(np.sqrt(np.average((m["sim"] - m["oil_mean"]) ** 2, weights=m["n"])))
-    assert rmse < 2.5          # measured 1.91 at the time of writing; idle oil runs about 3 C too warm (documented limitation)
+    assert rmse < 2.5
     hot_full = m[(m.power_bin == "(0.9, 1.01]") & (m.ambient_bin == "(30, 45]")]
     assert abs(float(hot_full["sim"].iloc[0] - hot_full["oil_mean"].iloc[0])) < 4.0
 

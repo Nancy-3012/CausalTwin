@@ -23,9 +23,8 @@ import pandas as pd
 HERE = os.path.dirname(__file__)
 CAL_PATH = os.path.join(HERE, "..", "..", "..", "results", "calibration.json")
 
-DT_H = 10 / 60  # step length, hours
+DT_H = 10 / 60
 
-# Defaults are the measured values (results/calibration.json); kept inline so the package works without the file.
 DEFAULT_CAL = {
     "power_curve": {"pmax": 0.9318, "w0": 8.2117, "s": 1.3293},
     "power_scatter_sigma_rel": 0.12,
@@ -56,20 +55,19 @@ def load_cal(path: str | None = None) -> dict:
 
 @dataclass
 class SimConfig:
-    n_steps: int = 6 * 24 * 90          # 90 days of 10-minute steps
+    n_steps: int = 6 * 24 * 90
     seed: int = 0
-    ambient_offset_c: float = 0.0       # shifts ambient, for hot-summer scenarios
-    eff_start: float = 1.0              # cooler efficiency at start (1 healthy, 0 failed); HIDDEN
-    eff_end: float = 1.0                # cooler efficiency at end (linear ramp) unless eff_step is set
-    eff_step_at: float | None = None    # fraction of the run at which efficiency steps to eff_end
-    process_noise_c: float = 0.45       # unmodelled thermal disturbance per step (degrees C)
-    obs_noise_oil_c: float = 0.30       # sensor noise before rounding
+    ambient_offset_c: float = 0.0
+    eff_start: float = 1.0
+    eff_end: float = 1.0
+    eff_step_at: float | None = None
+    process_noise_c: float = 0.45
+    obs_noise_oil_c: float = 0.30
     obs_noise_bearing_c: float = 0.8
     start_day_of_year: int = 150
-    round_to_whole_degrees: bool = True # Farm A records whole degrees (handoff E6)
+    round_to_whole_degrees: bool = True
 
 
-# Scenario presets (handoff section 10). Values are modelling choices, not measurements.
 SCENARIOS = {
     "S1_baseline":        dict(eff_start=1.0, eff_end=1.0),
     "S2_hidden_cooler":   dict(eff_start=1.0, eff_end=0.85),
@@ -86,7 +84,6 @@ def scenario(name: str, seed: int = 0, **over) -> SimConfig:
 
 
 GROUND_TRUTH_EDGES = [
-    # source, target, lag in steps, sign, note
     ("wind", "power", 0, "+", "power curve with turbulence scatter"),
     ("wind", "gen_rpm", 0, "+", ""),
     ("derate", "power", 0, "-", "actuator: power cap at (1 - derate) of rated"),
@@ -120,7 +117,7 @@ def steady_state_oil(power, ambient, eff, cal):
     free = aenv + o["c0"] + o["c1"] * power
     w = 0.7
     over = w * np.logaddexp(0.0, (free - o["setpoint_S"]) / w)
-    removed = -w * np.logaddexp(-over / w, -(o["cooler_capacity"] * eff) / w)   # smooth min(over, capacity*eff)
+    removed = -w * np.logaddexp(-over / w, -(o["cooler_capacity"] * eff) / w)
     return free - removed
 
 
@@ -133,7 +130,7 @@ def oil_trajectory(power, ambient, eff, cal, proc=None, proc_sd=0.0, t0=None):
     oil[0] = steady_state_oil(power[0], ambient[0], eff[0], cal) if t0 is None else t0
     for t in range(n - 1):
         tss = steady_state_oil(power[t], ambient[t], eff[t], cal)
-        k = DT_H / (o["tau_up_hours"] if tss > oil[t] else o["tau_down_hours"])   # heats fast, cools slowly
+        k = DT_H / (o["tau_up_hours"] if tss > oil[t] else o["tau_down_hours"])
         oil[t + 1] = oil[t] + k * (tss - oil[t]) + proc_sd * proc[t]
     return oil
 
@@ -144,7 +141,6 @@ class GearboxSim:
         self.cal = cal or load_cal()
         self._draw_exogenous()
 
-    # ---- exogenous variables and noise: independent of any intervention ----
     def _draw_exogenous(self):
         c, cal, n = self.cfg, self.cal, self.cfg.n_steps
         rng = np.random.default_rng(c.seed)
@@ -172,13 +168,11 @@ class GearboxSim:
         self.noise_bear = rng.standard_normal(n)
         self.noise_rpm = rng.standard_normal(n)
         self.noise_amb = rng.standard_normal(n)
-        # hidden cooler efficiency path
         if c.eff_step_at is None:
             self.eff = np.linspace(c.eff_start, c.eff_end, n)
         else:
             k = int(c.eff_step_at * n); self.eff = np.where(np.arange(n) < k, c.eff_start, c.eff_end).astype(float)
 
-    # ---- run, optionally under an intervention ----
     def run(self, derate: float | np.ndarray = 0.0, oil_limit_c: float = 57.0) -> pd.DataFrame:
         """derate: fraction of rated power removed by a power cap (scalar or per-step array). do(derate)."""
         c, cal, n = self.cfg, self.cal, self.cfg.n_steps

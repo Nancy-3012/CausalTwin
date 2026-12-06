@@ -12,7 +12,6 @@ for name, days, seed in [("S2_hidden_cooler", 90, 1), ("S2_hidden_cooler", 365, 
         res, nodes = run_pcmci_plus(df, use_priors=pri)
         E = edges_from_result(res, nodes)
         found = {(s, t, l) for (s, t, l), (m, v, p) in E.items()}
-        # count a link as found if the pair and lag match in either direction for contemporaneous links
         def hit(e):
             s, t, l = e
             return e in found or (l == 0 and (t, s, 0) in found)

@@ -4,13 +4,11 @@ from scipy.optimize import lsq_linear
 sys.path.insert(0,"src"); sys.path.insert(0,"scripts")
 import importlib.util
 spec=importlib.util.spec_from_file_location("fit","scripts/fit_thermal_farma.py")
-# reuse helpers without re-running the script body
 src=open("scripts/fit_thermal_farma.py").read().split("train_files=")[0]
 ns={}; exec(src,ns)
 design,segments,rollout=ns["design"],ns["segments"],ns["rollout"]
 tr=segments([25,69,10]); te=segments([72,51,13])
 X,y=design(tr)
-# columns: T, A, A*P, P, P^2, 1
 lb=[0.90,0.0,0.0,0.0,-np.inf,-np.inf]; ub=[0.999,np.inf,np.inf,np.inf,np.inf,np.inf]
 c=lsq_linear(X,y,bounds=(lb,ub)).x
 a=c[0]; Xt,yt=design(te); rm=lambda r: float(np.sqrt(np.mean(r**2)))

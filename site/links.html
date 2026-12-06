@@ -123,7 +123,6 @@ table.mx td.self{background:transparent}
       .concat(M.map(function (l) { return { s: l[0], t: l[1], l: l[2], f: 0, c: 0, cls: "miss" }; }));
     var nTrue = G.true_observed_links.length;
     $("sum").innerHTML = '<span class="ok"><b>' + R.true_found.length + ' of ' + nTrue + '</b> true links found reliably</span><span class="ex"><b>' + R.extra_stable.length + '</b> extra reliable links</span><span><b>' + n + '</b> windows used</span>';
-    // matrix
     var rows = ORDER.filter(function (x) { return items.some(function (i) { return i.s === x; }); }), cols = ORDER.filter(function (x) { return items.some(function (i) { return i.t === x; }); });
     var h = '<table class="mx"><thead><tr><th></th>' + cols.map(function (c) { return "<th>" + NAMES[c] + "</th>"; }).join("") + "</tr></thead><tbody>";
     rows.forEach(function (r) {
@@ -136,7 +135,6 @@ table.mx td.self{background:transparent}
       h += "</tr>";
     });
     $("mx").innerHTML = h + "</tbody></table>";
-    // bars
     var GR = [["True links, found", "ok", "ok"], ["True links, not reliable", "mid", "mid"], ["Extra links, not in the true graph", "ex", "ex"], ["True links, missed", "miss", "mid"]], b = "";
     GR.forEach(function (g) {
       var L = items.filter(function (i) { return i.cls === g[1]; }); if (!L.length) return;

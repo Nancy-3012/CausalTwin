@@ -22,8 +22,6 @@ LIM = POLICY.oil_limit_c
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "service_data")
 MAX_CSV_CHARS = 400_000
 N_HIST = LOOKBACK + 1
-# Scope of the live service: the headline evaluations only used moments with oil 53 to 56.5 C and ambient >= 20 C (scripts/evaluate.py).
-# Outside that range the engine has not been tested (a 27.5 percent cut was recommended in a cool, healthy case in a development sweep), so it refuses.
 ENVELOPE = {"oil_c": (52.0, 58.0), "ambient_min_c": 19.0}
 _CACHE: dict = {}
 
@@ -153,13 +151,13 @@ def analyze(payload: dict) -> dict:
     lo_o, hi_o = float(hist["oil"].min()), float(hist["oil"].max()); lo_a, hi_a = float(hist["ambient"].min()), float(hist["ambient"].max())
     base = {"ok": True, "mode": mode, "oil_now": oil_now, "ambient_now": float(rec["ambient"].iloc[-1]), "power_now_share": round(float(rec["power"].iloc[-1] / model.rated), 3),
             "support": {"oil": [lo_o, hi_o], "ambient": [lo_a, hi_a]}, "source": _CACHE["source"], "situation": extra}
-    if r is None:            # outside the situations the twin was tested in: refuse without forecasting
+    if r is None:
         base.update(moment=None, decision="ABSTAIN", in_envelope=False, why="outside the tested range",
                     headline=f"No recommendation: oil {oil_now:.0f} C and ambient {base['ambient_now']:.0f} C are outside the situations this twin was tested in "
                              "(oil about 53 to 56.5 C with ambient 20 C or more).", seconds=round(time.time() - t0, 2))
         return base
     base["in_envelope"] = True
-    if not r.candidates:     # outside the data the model was fitted on: the engine refuses before forecasting
+    if not r.candidates:
         base.update(moment=None, decision=r.decision, headline=r.headline, why=r.why, seconds=round(time.time() - t0, 2))
         return base
     cap = r.capacity["estimate"]
@@ -177,7 +175,7 @@ def analyze(payload: dict) -> dict:
                   "power": np.round(past["power"].to_numpy() / model.rated, 3).tolist(), "ambient": past["ambient"].tolist()},
          "future_hours": np.round((np.arange(H) + 1) / 6.0, 3).tolist(), "limit_c": LIM, "pred": pred,
          "correlation": {"peak_pred_by_derate": cor, "recommended_derate": cor_rec}}
-    if oracle is not None:     # reveal only: computed after the decision, from the 6 h the engine never saw
+    if oracle is not None:
         truth, ver = {}, {}
         for d in grid_d:
             tr, _ = true_future(oracle, df_full, gi, d, H, LIM); truth[str(d)] = np.round(tr, 2).tolist()

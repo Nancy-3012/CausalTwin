@@ -31,9 +31,9 @@ def test_policy_shown_on_site_is_the_engine_policy_and_the_limits_text_matches()
 
 def test_typed_constants_in_text_match_code():
     ev = open(os.path.join(ROOT, "scripts", "evaluate.py")).read()
-    assert 'peak_drop"] < 0.3' in ev and "falls by less than 0.3 &deg;C" in HTML       # strict ineffective test
+    assert 'peak_drop"] < 0.3' in ev and "falls by less than 0.3 &deg;C" in HTML
     assert "433 rows" in HTML and service.N_HIST == 433
-    assert "about 53 to 56.5" in HTML and "20 &deg;C or more" in HTML                    # tested region (calibration.py defaults)
+    assert "about 53 to 56.5" in HTML and "20 &deg;C or more" in HTML
     src = open(os.path.join(ROOT, "src", "cgt", "calibration.py")).read()
     assert "lo_oil=53.0, hi_oil=56.5, min_amb=20.0" in src.replace("\n", " ")
     assert service.ENVELOPE == {"oil_c": (52.0, 58.0), "ambient_min_c": 19.0}
@@ -63,4 +63,4 @@ def test_simulator_check_shows_forecast_beside_actual_energy_and_refusals_clear_
     assert "Energy actually given up" in JS and "using power paths from similar past days" in JS
     assert 'Nothing is drawn in the demo above for this input' in JS and 'var wasLive = M().kind === "live"' in JS
     css = open(os.path.join(ROOT, "site", "style.css")).read()
-    assert ".gwrap>*{min-width:0}" in css and "minmax(0,1fr)" in css                 # no sideways page scroll on phones
+    assert ".gwrap>*{min-width:0}" in css and "minmax(0,1fr)" in css

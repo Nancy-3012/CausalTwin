@@ -18,14 +18,14 @@ def windows(files, stride=12):
 def tss(g,c0,c1,S,kap,p,a,eff=1.0):
     """Capacity-limited cooler: it removes the excess above the setpoint S, but no more than kap*eff."""
     aenv=20+g*(a-20); free=aenv+c0+c1*p; w=0.7; over=w*np.logaddexp(0,(free-S)/w)
-    removed=-w*np.logaddexp(-over/w,-(kap*eff)/w)       # smooth minimum of (over, kap*eff)
+    removed=-w*np.logaddexp(-over/w,-(kap*eff)/w)
     return free-removed
 def rollout(x,P,A,T0):
     g,c0,c1,S,kap,tu,td=x; T=T0.copy(); out=[]
     for k in range(P.shape[1]):
         ts=tss(g,c0,c1,S,kap,P[:,k],A[:,k]); tau=np.where(ts>T,tu,td); T=T+DT/tau*(ts-T); out.append(T.copy())
     return np.stack(out,1)
-train=[25,69,10]; test=[72,51,13]            # held-out turbine: asset 21
+train=[25,69,10]; test=[72,51,13]
 Pt,At,Tt=windows(train); Pv,Av,Tv=windows(test)
 rng=np.random.default_rng(0); sel=rng.choice(len(Pt),min(6000,len(Pt)),replace=False)
 f=lambda x: (rollout(x,Pt[sel],At[sel],Tt[sel,0])-Tt[sel,1:]).ravel()

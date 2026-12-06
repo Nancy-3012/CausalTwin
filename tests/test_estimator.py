@@ -15,7 +15,7 @@ def test_estimator_uses_only_observed_columns_and_physical_direction():
     oil0, P, A = windows(df, ok, 36)
     peak = lambda d: dyn.rollout(oil0, P, A, d, n_noise=4, seed=1).max(2).mean()
     p0, p1, p2 = peak(0.0), peak(0.1), peak(0.3)
-    assert p1 <= p0 + 1e-6 and p2 <= p1 + 1e-6      # a derate never raises the predicted peak (monotone model, same noise)
+    assert p1 <= p0 + 1e-6 and p2 <= p1 + 1e-6
 
 
 def test_rollout_shape_and_determinism():

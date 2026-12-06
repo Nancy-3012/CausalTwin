@@ -1,7 +1,6 @@
 """Vercel function: POST /api/analyze runs the real decision engine (see cgt_engine/service.py). Same code as src/cgt, copied by scripts/sync_api.py."""
 import os, sys
 from http.server import BaseHTTPRequestHandler
-# the engine copy lives next to api/, not inside it: every .py file in api/ would become its own function
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from cgt_engine import service
 

@@ -11,7 +11,7 @@ from cgt.oracle import true_with_schedule, observe_test
 from cgt.config import POLICY
 SCEN = ["S1_baseline", "S2_hidden_cooler", "S4_regime_change", "S5_hot_summer", "S7_competing_causes"]
 N_STEPS = 6 * 24 * 300; MAX_MOMENTS = 12; H = POLICY.horizon_steps; LIM = POLICY.oil_limit_c
-RUNDIR = "results/runs"; OUT = "results/metrics.json"; FIT = "onestep"   # v2 (see results/PREREGISTRATION_v2.md): FIT="rollout", RUNDIR/OUT switched by the "v2" flag
+RUNDIR = "results/runs"; OUT = "results/metrics.json"; FIT = "onestep"
 
 
 def outcome(sim, df, gi, sched):
@@ -37,24 +37,19 @@ def run_one(args):
         recent = df.iloc[gi - LOOKBACK:gi + 1][["step", "oil", "power", "ambient"]]
         base = outcome(sim, df, gi, np.zeros(H))
         row = {"scenario": name, "seed": seed, "step": gi, "alarm_none": base["alarm"], "peak_none": base["peak"]}
-        # preventable: a derate within the cap would have prevented a true alarm
         row["preventable"] = bool(base["alarm"] and not outcome(sim, df, gi, np.full(H, POLICY.max_derate))["alarm"])
-        # method 1: correlation what-if
         P, A = analog_futures(hist, recent["power"].iloc[-1], recent["ambient"].iloc[-1], gi, H, 24, np.random.default_rng(seed + gi))
         def static_peak(d):
             Pc = np.minimum(P, (1 - d) * model.rated)
             return static.predict(np.stack([Pc.ravel(), A.ravel()], 1)).reshape(P.shape).max(1).mean()
         if static_peak(0.0) < LIM: d1 = 0.0
         else: d1 = next((float(d) for d in DERATE_GRID if d > 0 and static_peak(d) < LIM), POLICY.max_derate)
-        # method 2: causal, no gate (central estimate, first parameter set only)
         r_full = assess(model, recent, hist, seed=seed + gi, allow_test=(FIT != "rollout"))
         cands = r_full.candidates
         if r_full.risk_now["central"] <= POLICY.target_alarm_prob: d2 = 0.0
         else: d2 = next((c["derate"] for c in cands if c["derate"] > 0 and c["p_central"] <= POLICY.target_alarm_prob), POLICY.max_derate)
-        # method 3: gate without TEST
         r3 = assess(model, recent, hist, seed=seed + gi, allow_test=False)
         d3 = r3.derate if r3.decision == "ACT" else 0.0
-        # method 4: full system
         r4 = r_full; sched4 = np.zeros(H)
         if r4.decision == "TEST":
             extra = observe_test(sim, df, gi, TEST_DERATE, TEST_STEPS)
@@ -133,7 +128,6 @@ def report():
         for label, fn in (("overheating_remaining", remaining(m)), ("overheating_avoided", avoided(m)), ("energy_lost", energy(m)), ("ineffective_rate", ineffective(m)),
                           ("unsafe_rate", unsafe(m)), ("action_rate", act_rate(m)), ("abstain_rate", abstain(m)), ("test_rate", test_rate(m)), ("effective_among_preventable", eff_prev(m))):
             out["methods"][m][label] = {"value": float(fn(rows)), "ci95": boot(fn, by_run)}
-    # paired differences
     def diff(fa, fb): return lambda rr: fa(rr) - fb(rr)
     out["differences"] = {
         "ineffective m3 minus m1": {"value": float(diff(ineffective("m3"), ineffective("m1"))(rows)), "ci95": boot(diff(ineffective("m3"), ineffective("m1")), by_run)},
@@ -146,7 +140,6 @@ def report():
         if not rr: continue
         out["by_scenario"][sc] = {"moments": len(rr), "no_action_alarm_rate": remaining("none")(rr), **{m: {"remaining": remaining(m)(rr), "action_rate": act_rate(m)(rr),
                                   "ineffective": ineffective(m)(rr), "unsafe": unsafe(m)(rr), "energy": energy(m)(rr)} for m in M}}
-    # hypotheses
     mm = out["methods"]; d = out["differences"]
     h = {}
     if FIT == "rollout":
@@ -176,7 +169,7 @@ def report():
 
 
 if __name__ == "__main__":
-    if "paired" in sys.argv:     # exploratory: the one-step-fit engine on the v2 seeds (decided after seeing v2, so labelled exploratory)
+    if "paired" in sys.argv:
         FIT, RUNDIR, OUT = "onestep", "results/runs_paired", "results/metrics_paired.json"; sys.argv.remove("paired")
     if "v2" in sys.argv:
         FIT, RUNDIR, OUT = "rollout", "results/runs_v2", "results/metrics_v2.json"; sys.argv.remove("v2")
