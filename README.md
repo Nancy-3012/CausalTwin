@@ -1,8 +1,22 @@
-# Gearbox causal twin (SNH'26, AI track SNH-AI-01)
+# CausalTwin: a causal digital twin for wind turbine gearbox oil overheating
+
+SpectoV National Hackathon SNH'26, AI track (Project ID SNH-AI-01). Individual entry by Nancy, Registration ID SNH-MRL7SW8W.
 
 An AI that predicts what a power cut will do to a wind turbine gearbox, recommends the smallest power cut that keeps the oil below its limit, says what the cut costs in lost energy, and **refuses to act when the evidence is thin**.
 
 Safety: offline analysis and simulation only. Never connect this to a real turbine controller.
+
+## At a glance
+| | |
+|---|---|
+| Live demo | https://causaltwin-site.vercel.app |
+| Source code | https://github.com/Nancy-3012/CausalTwin |
+| Documentation | this README, `ARCHITECTURE.md` (design and API), `JUDGES.md` (evidence per criterion), `CLAIMS.md` (every claim with its proof) |
+| Tech stack | Python 3 (numpy, pandas, scipy, scikit-learn), a physics-based grey-box thermal model, a deterministic safety gate, a plain HTML, CSS and JavaScript site, Vercel serverless function for the live API |
+| Tests | 74 automated tests (`pytest`) |
+| Status | Working prototype on simulated data, checked on real turbine data for the temperature model only |
+
+Headline result (simulated, 200 runs, 2,400 decision moments): with no action 24.3 percent of moments end in an alarm; with CausalTwin 14.2 percent, using 65 percent less energy than always cutting.
 
 ## The problem and the idea
 Gearbox oil overheats on hot days at high load. The usual response is a fixed rule or a correlation model: "oil is hot when power is high, so reduce power". That fails when the cause is not power (a degraded cooler, a hot day) because cutting power then does little, and it wastes energy when the cooler is healthy.
@@ -15,7 +29,7 @@ This project is a causal digital twin: a physics-based thermal model whose coole
 The pitch in one line: it understands the consequences of its recommendation, quantifies its uncertainty, and knows when it should not act.
 
 ## Try it live
-The demo page has a "Try a situation of your own" section. It calls the real decision engine (`POST /api/analyze`, `src/cgt/service.py`) on the spot, in two ways: sliders that build a simulated day (ambient temperature, power, cooler health, 6 h outlook), then "Check against the simulator" reveals what would really have happened; or paste 3 days of your own readings (`oil,power,ambient`, power as the share of rated). The twin refuses outside the range it was tested in (oil about 53 to 56.5 C, ambient 20 C or more). Run it locally with `python scripts/serve.py` and open http://localhost:8000. Design, API and limits: `ARCHITECTURE.md`, section "Live analysis service".
+The demo page has a "Try a situation of your own" section. It calls the real decision engine (`POST /api/analyze`, `src/cgt/service.py`) on the spot, in two ways: sliders that build a simulated day (ambient temperature, power, cooler health, 6 h outlook), then "Check against the simulator" reveals what would really have happened; or paste 3 days of your own readings (`oil,power,ambient`, power as the share of rated). The twin refuses outside the range it was tested in (oil about 53 to 56.5 C, ambient 20 C or more). The hosted version is at https://causaltwin-site.vercel.app. Run it locally with `python scripts/serve.py` and open http://localhost:8000. Design, API and limits: `ARCHITECTURE.md`, section "Live analysis service".
 
 ## Dynamic causal graph
 The demo page section "What causes what, and when" shows lagged cause-and-effect graphs found by PCMCI+ in three operating regimes (all weather, mild, hot and windy), for a worn and a healthy cooler, with how often each link appears across 20 rolling 120-day windows, scored against the simulator's true graph. Method, regimes, the stability rule and three expectations were declared before the run (`results/PREREGISTRATION_graph.md`; the results file records its hash and a test fails if it changes). All three expectations were met: power into oil is reliable only with a worn cooler in hot, windy weather. Regenerate: `python scripts/graph_stability.py` (about 9 minutes) then `python scripts/export_graph.py`. Results: `results/graph_stability.json`.
